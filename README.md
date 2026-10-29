@@ -1,38 +1,31 @@
 # TOP 物料站
 
-浅紫色静态物料入口站。无需构建、无第三方前端依赖。Cloudflare Pages 继续使用仓库根目录。
+浅紫色物料站，使用 Cloudflare Pages + Pages Functions + D1 + 独立 Cron Worker。公开页面无需登录；管理员通过 Cloudflare Access 管理真实物料。未使用 KV、R2 或付费服务。
 
-## 本地预览
+## 本地运行
 
-运行 `python -m http.server 4173 --bind 127.0.0.1`，打开 http://127.0.0.1:4173 。不要通过 file:// 打开，浏览器需要通过 HTTP 读取 JSON。
+需要 Node.js 22+，依次运行 `npm ci`、`node scripts/local-setup.mjs`、`npm run db:local`、`npm run dev`。
 
-## 维护账号
+公开页 http://127.0.0.1:4174/ ，后台 http://127.0.0.1:4174/admin/ 。本地后台使用 .dev.vars 中随机生成的 LOCAL_DEV_TOKEN；禁止上传此文件或将本地认证模式用于云端。若 Windows 配置目录不可写，可设置当前进程的 XDG_CONFIG_HOME 为仓库内 .wrangler/local-config，WRANGLER_LOG_PATH 为 .wrangler/logs。
 
-编辑 `data/accounts.json`。每个账号有稳定的 `id`、`name`、`type`（official/member）及 `links` 平台映射。只填已确认链接，缺失平台直接省略。成员头像未提供时使用姓名首字，不使用示例人物照片或认证标识。现有官方 B站 UID 3546657239075200 保留。
+## 数据与功能
 
-## 手动补充真实动态
+- data/accounts.json 维护已确认账号；不生成缺失账号或认证标识。
+- D1 是动态的唯一数据源。data/updates.json 仅为本地集成测试的两条已核实历史作品，不打包、不自动导入云端。
+- GET /api/updates 支持平台、账号筛选和游标分页，默认20、最多50条；未知发布时间排后。
+- GET /api/status 展示最近成功检查与失败信息，与作品发布时间分开。
+- /api/admin/* 提供认证后的增删改和平台检查；写操作要求同源及专用请求头。
+- 访客只查询数据库，无轮询或第三方抓取；API 返回 no-store。
+- 规范化作品ID唯一去重；删除保留去重记录，防止同步重新收录；编辑使用版本检查。
 
-编辑 `data/updates.json` 中的 `items` 数组，每条记录包含：
+短链需展开为永久作品链接；B站视频使用BV链接。格式校验不代替人工核对作者和真实性。未知发布时间可留空，不以收录时间冒充。不存储媒体。
 
-| 字段 | 要求 |
-| --- | --- |
-| id | 建议填写平台及作品 ID 组成的稳定标识 |
-| accountId | 必填，对应账号配置中的 id |
-| platform | 必填，weibo / douyin / kuaishou / bilibili |
-| url | 必填，已核实的具体作品永久链接；不能填写账号主页 |
-| publishedAt | 可省略；确认后填写带时区的 ISO 8601 原帖发布时间，不使用收录时间代替 |
-| text | 可省略；真实标题或文案，纯文本显示 |
+## 同步与测试
 
-支持微博 /数字UID/帖子ID 或 /detail/数字ID、抖音 /video/ID 或 /note/ID、快手 /short-video/ID、B站 /video/BV号（或 av号）及 t.bilibili.com/数字ID。分享短链应先人工展开核实作品归属，再存永久链接。链接格式校验只能拒绝常见错误，不能代替真实性和作者归属审核。
+北京时间02:00、14:00，UTC cron 为 `0 6,18 * * *`。定时和手动检查共用 server/sync.js，同平台互斥、手动冷却5分钟。失败保留已有数据和成功时间，检查记录保留90天。
 
-页面按原帖发布时间降序排列，未知时间置后；按平台及规范化作品路径去重；支持平台与账号交叉筛选、每次展示 10 条及加载更多。文案使用 textContent 渲染，不解释 HTML。不保存媒体，不在本站播放视频。
+目前四个平台均未通过完整自动发现验证，保持禁用；管理员仍可维护物料。未来启用需要代码验证和数据库标志同时通过。
 
-`checks` 按平台分别保存 `lastSuccessAt` 和 `lastFailureAt`，初始为 null。只有完整验证了指定账号的检查结果才更新成功时间；失败保留历史成功时间及旧动态。手动添加一条动态不代表完成自动检查，不应顺便填入成功时间。
+运行 `npm test`、`node scripts/verify.mjs`、`npm run build`。保持本地 Pages 运行后执行 `npm run test:integration`；它会向本地D1添加两条真实历史作品。测试适配器不代表真实平台已可用。
 
-动态文件和账号文件相互独立。未来同步器只需写动态文件，不必修改页面。当前未开启任何自动抓取或定时任务，空数组表示本站尚未收录，不表示账号没有更新。
-
-## 验证
-
-运行 `node --check app.js` 和 `node scripts/verify.mjs`。浏览器分别检查桌面双栏与移动端单栏导航；发布时保留根目录原有验证 TXT 文件。
-
-自动同步测试和后续计划见 [同步可行性报告](docs/sync-feasibility.md)。
+详见 [配置说明](docs/cloudflare-setup.md)、[测试报告](docs/backend-test-report.md)、[平台研究](docs/sync-feasibility.md)。当前数据库ID为占位符，不可直接部署。

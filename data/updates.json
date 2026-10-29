@@ -1,9 +1,43 @@
 {
-  "items": [],
+  "items": [
+    {
+      "id": "bilibili:BV1KXKw6TEkf",
+      "accountId": "official",
+      "platform": "bilibili",
+      "url": "https://www.bilibili.com/video/BV1KXKw6TEkf",
+      "publishedAt": "2026-07-18T09:00:00+00:00",
+      "text": "【登陆少年】《ō、ó、ǒ、ò、o！》EP43 小登托管班",
+      "source": "manual-verified"
+    },
+    {
+      "id": "bilibili:BV1rv6DYpEkq",
+      "accountId": "official",
+      "platform": "bilibili",
+      "url": "https://www.bilibili.com/video/BV1rv6DYpEkq",
+      "publishedAt": "2024-12-31T16:00:00+00:00",
+      "text": "【登陆少年】《ō、ó、ǒ、ò、o！》EP11跨年特辑：“跨年夜！来团建！”",
+      "source": "manual-verified"
+    }
+  ],
   "checks": {
-    "weibo": {"lastSuccessAt":null,"lastFailureAt":null},
-    "douyin": {"lastSuccessAt":null,"lastFailureAt":null},
-    "kuaishou": {"lastSuccessAt":null,"lastFailureAt":null},
-    "bilibili": {"lastSuccessAt":null,"lastFailureAt":null}
+    "weibo": {
+      "lastSuccessAt": null,
+      "lastFailureAt": null
+    },
+    "douyin": {
+      "lastSuccessAt": null,
+      "lastFailureAt": null
+    },
+    "kuaishou": {
+      "lastSuccessAt": null,
+      "lastFailureAt": null
+    },
+    "bilibili": {
+      "lastSuccessAt": null,
+      "lastFailureAt": "2026-10-28T17:12:29.463783+00:00",
+      "status": "failed",
+      "message": "按官方 UID 获取投稿列表返回 HTTP 412；公开动态列表为空，未能验证最新投稿。已保留人工核实收录的作品。",
+      "automaticEnabled": false
+    }
   }
 }

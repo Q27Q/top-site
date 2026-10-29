@@ -12,6 +12,6 @@ for(const url of ['javascript:alert(1)','https://evil.test/video/BV123','https:/
 assert.equal(config.accounts[0].links.bilibili,'https://space.bilibili.com/3546657239075200');
 assert.equal(config.accounts.length,new Set(config.accounts.map(a=>a.id)).size);
 const data=JSON.parse(readFileSync(new URL('../data/updates.json',import.meta.url)));
-assert.equal(data.items.length,0,'Initial feed must contain no fabricated data');
-for(const check of Object.values(data.checks)){assert.equal(check.lastSuccessAt,null);assert.equal(check.lastFailureAt,null);}
-console.log('PASS: post URL boundaries, all six profile exclusions, preserved Bilibili URL, unique accounts and truthful initial data.');
+for(const item of data.items){assert.equal(context.isPostUrl(item.url,item.platform),true);assert.equal(item.source,'manual-verified');assert.ok(Number.isFinite(Date.parse(item.publishedAt)));}
+for(const check of Object.values(data.checks))assert.equal(check.lastSuccessAt,null,'Investigation data must not claim complete successful sync');
+console.log('PASS: profile exclusions, verified sample formats and no fabricated successful sync.');

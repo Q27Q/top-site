@@ -1,0 +1,17 @@
+name = "top-site-test"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-10-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "top-site-test"
+# Local-only placeholder. Replace ONLY with a separately created test database ID.
+database_id = "00000000-0000-0000-0000-000000000001"
+migrations_dir = "migrations"
+
+[vars]
+APP_ENV = "test"
+# Authentication fails closed until Access configuration is supplied.
+ACCESS_ISSUER = ""
+ACCESS_AUD = ""
+ADMIN_EMAILS = ""

@@ -1,1 +1,8 @@
 preview-*.jpg
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+.dev.vars.*
+worker/.dev.vars*
+test-results/

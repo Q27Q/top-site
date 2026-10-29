@@ -30,3 +30,9 @@
 连续检查稳定；指定账号没有串号；链接指向具体作品；已知时间与原帖一致；重复、置顶、删除和失败不破坏旧数据；平台故障互不影响。达到这些条件后再实现生产自动同步。
 
 工具维护备注：检测到 Agent Reach v1.6.0 可用，本次沿用现有 v1.5.0，没有升级环境。如需升级可另行请求“帮我更新 Agent Reach：https://raw.githubusercontent.com/Panniantong/agent-reach/main/docs/update.md”。
+
+## 已批准方案与后续实测（取代上文下一阶段建议）
+
+采用Pages + Functions + D1 + Cron Worker + Access，不使用静态JSON发布动态，不使用KV或R2。北京时间02:00、14:00检查，手动同平台冷却5分钟。管理员通过后台维护，data/updates.json仅为本地测试夹具。
+
+B站按UID获取投稿列表返回412，动态列表返回空结果且与主页投稿数量不一致，完整自动发现验证未通过。单作品详情进一步核对了owner和原始pubdate，已将两条真实历史作品作为本地手动录入样本；未写入正式站点。微博、抖音、快手仍未验证可用。四个平台自动同步均禁用，后端框架和手动管理已实现。见cloudflare-setup.md及backend-test-report.md。

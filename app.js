@@ -59,24 +59,45 @@ async function init() {
   catch { empty('账号资料暂时未能加载','请刷新页面后重试。'); ['#official-accounts','#member-accounts'].forEach(id=>$(id).append(el('p','account-note','账号资料加载失败，请刷新重试。'))); $('#feed').setAttribute('aria-busy','false'); return; }
   const accounts=new Map(config.accounts.map(a=>[a.id,a]));
   config.accounts.forEach(account=>{ $(account.type==='official'?'#official-accounts':'#member-accounts').append(renderAccount(account,config.platforms)); const option=el('option','',account.name); option.value=account.id; $('#account-filter').append(option); });
-  let data,failed=false;
-  try { data=await readJson('data/updates.json'); if (!Array.isArray(data.items)) throw new Error('Invalid feed'); } catch { failed=true; data={items:[],checks:{}}; }
-  const seen=new Set();
-  const items=data.items.filter(item=>{ if (!accounts.has(item.accountId)||!isPostUrl(item.url,item.platform)||!accounts.get(item.accountId).links[item.platform]) return false; const key=`${item.platform}:${new URL(item.url).pathname.replace(/\/$/,'')}`; if(seen.has(key))return false;seen.add(key);return true; }).sort((a,b)=>(Date.parse(b.publishedAt)||0)-(Date.parse(a.publishedAt)||0));
-  let platform='all',accountId='all',limit=10;
-  function render() {
-    const filtered=items.filter(item=>(platform==='all'||item.platform===platform)&&(accountId==='all'||item.accountId===accountId));
-    $('#feed').replaceChildren(); $('#load-more').hidden=filtered.length<=limit;
-    if (!filtered.length) { empty(failed?'动态暂时未能加载':items.length?'暂时没有符合筛选的动态':'最新物料正在收集中 ✨',failed?'请稍后刷新重试，仍可通过账号入口查看原平台。':items.length?'试试其他平台或发布账号吧。':'这里还没有收录动态，不代表账号没有更新。可以先到官方与成员主页看看。'); return; }
-    filtered.slice(0,limit).forEach(item=>{const card=el('article','feed-card'); const header=el('header'); header.append(el('strong','',accounts.get(item.accountId).name),el('span','',config.platforms[item.platform]));card.append(header); const published=formatTime(item.publishedAt); if(published){const time=el('time','',`原帖发布于 ${published}（北京时间）`);time.dateTime=item.publishedAt;card.append(time);} card.append(el('h3','',item.text||'查看这条动态'),externalLink(item.url,'查看原帖 ↗','original-link'));$('#feed').append(card);});
+  let platform='all',accountId='all',cursor=null,sequence=0,items=[];
+  async function load(append=false){
+    const requestId=++sequence;
+    $('#feed').setAttribute('aria-busy','true'); $('#load-more').disabled=true;
+    const params=new URLSearchParams({platform,account:accountId});
+    if(append&&cursor)params.set('cursor',cursor);
+    try{
+      const data=await readJson('/api/updates?'+params);
+      if(requestId!==sequence)return;
+      items=append?[...items,...data.items]:data.items;cursor=data.nextCursor;
+      $('#feed').replaceChildren();$('#load-more').hidden=!cursor;
+      if(!items.length)empty(platform==='all'&&accountId==='all'?'最新物料正在收集中 ✨':'暂时没有符合筛选的动态','这里还没有收录对应动态，不代表账号没有更新。可以通过账号入口查看原平台。');
+      for(const item of items){
+        if(!accounts.has(item.accountId)||!isPostUrl(item.url,item.platform))continue;
+        const card=el('article','feed-card'),header=el('header');
+        header.append(el('strong','',accounts.get(item.accountId).name),el('span','',config.platforms[item.platform]));card.append(header);
+        const published=formatTime(item.publishedAt);
+        if(published){const time=el('time','',`原帖发布于 ${published}（北京时间）`);time.dateTime=item.publishedAt;card.append(time);}
+        card.append(el('h3','',item.text||'查看这条动态'),externalLink(item.url,'查看原帖 ↗','original-link'));$('#feed').append(card);
+      }
+    }catch{
+      if(requestId!==sequence)return;
+      if(!append){empty('动态暂时未能加载','请稍后刷新重试，仍可通过账号入口查看原平台。');$('#load-more').hidden=true;}
+      else {$('#load-more').textContent='加载失败，点击重试';}
+    }finally{if(requestId===sequence){$('#feed').setAttribute('aria-busy','false');$('#load-more').disabled=false;}}
   }
-  document.querySelectorAll('[data-platform]').forEach(button=>button.addEventListener('click',()=>{platform=button.dataset.platform;limit=10;document.querySelectorAll('[data-platform]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));render();}));
-  $('#account-filter').addEventListener('change',event=>{accountId=event.target.value;limit=10;render();});
-  $('#load-more').addEventListener('click',()=>{limit+=10;render();});
-  const checks=el('details');checks.append(el('summary','','数据收录与检查状态'));
-  Object.entries(config.platforms).forEach(([id,name])=>{const check=data.checks?.[id]; const success=formatTime(check?.lastSuccessAt),failure=formatTime(check?.lastFailureAt);checks.append(el('p','',`${name} · ${success?`最近成功检查：${success}`:'暂无成功检查记录'}${failure?`；最近检查失败：${failure}`:''}`));});
-  checks.append(el('p','','检查时间与原帖发布时间分别记录，时间均为北京时间。'));
-  if(!failed)$('#sync-status').append(checks);
-  render();$('#feed').setAttribute('aria-busy','false');
+  document.querySelectorAll('[data-platform]').forEach(button=>button.addEventListener('click',()=>{platform=button.dataset.platform;cursor=null;document.querySelectorAll('[data-platform]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));load();}));
+  $('#account-filter').addEventListener('change',event=>{accountId=event.target.value;cursor=null;load();});
+  $('#load-more').addEventListener('click',()=>load(true));
+  load();
+  try{
+    const data=await readJson('/api/status');
+    const details=el('details');details.append(el('summary','','数据收录与检查状态'));
+    for(const [id,name] of Object.entries(config.platforms)){
+      const check=data.checks[id];
+      details.append(el('p','',`${name} · ${check.enabled?'自动检查已启用':'自动检查未启用'} · 最近成功检查：${formatTime(check.lastSuccessAt)||'暂无记录'} · 最近失败：${formatTime(check.lastFailureAt)||'暂无记录'}`));
+      if(check.lastFailureReason)details.append(el('p','',check.lastFailureReason));
+    }
+    details.append(el('p','',`${data.schedule}。检查时间与原帖发布时间分别记录，时间均为北京时间。`));$('#sync-status').append(details);
+  }catch{$('#sync-status').append(el('p','','检查状态暂时无法读取，不影响账号导航。'));}
 }
 init();

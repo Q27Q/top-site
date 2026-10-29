@@ -1,0 +1,15 @@
+name = "top-site-sync-test"
+main = "index.js"
+compatibility_date = "2026-10-01"
+
+[triggers]
+# UTC 06:00 and 18:00 = Asia/Shanghai 14:00 and next-day 02:00.
+crons = ["0 6,18 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "top-site-test"
+database_id = "00000000-0000-0000-0000-000000000001"
+
+[vars]
+APP_ENV = "test"
