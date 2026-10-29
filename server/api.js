@@ -2,6 +2,7 @@ import {HttpError,readBody} from './validation.js';
 import {authenticate,requireSameOrigin} from './auth.js';
 import {listMaterials,saveMaterial,deleteMaterial} from './store.js';
 import {getSyncState,runSync} from './sync.js';
+import {resolveMaterial,limitResolve} from './resolve.js';
 export function json(value,status=200){return new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});}
 export async function handleApi(request,env){
  try{
@@ -13,6 +14,9 @@ export async function handleApi(request,env){
   if(!path.startsWith('/api/admin/'))throw new HttpError(404,'接口不存在。');
   const actor=await authenticate(request,env);requireSameOrigin(request);
   if(path==='/api/admin/session'&&request.method==='GET')return json({actor});
+  if(path==='/api/admin/resolve'&&request.method==='POST'){
+   const input=await readBody(request);await limitResolve(env.DB,actor);return json(await resolveMaterial(env.DB,input));
+  }
   if(path==='/api/admin/status'&&request.method==='GET')return json(await getSyncState(env.DB,true));
   if(path==='/api/admin/materials'&&request.method==='GET')return json(await listMaterials(env.DB,url.searchParams));
   if(path==='/api/admin/materials'&&request.method==='POST')return json(await saveMaterial(env.DB,await readBody(request),actor),201);

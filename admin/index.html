@@ -4,12 +4,14 @@
 <form id="local-login" hidden class="panel"><h2>本地测试身份验证</h2><p>仅供本机开发使用，云端使用 Cloudflare Access。</p><label>测试令牌<input id="local-token" type="password" autocomplete="off" required></label><button type="submit">验证</button></form>
 <div id="workspace" hidden>
 <section class="panel"><div class="section-heading"><h2>平台检查</h2><span class="small-badge">北京时间 02:00 · 14:00</span></div><p class="section-description">检查仅由定时任务或管理员触发；访客访问不会启动检查。</p><div id="platform-status" class="platform-grid"></div><details><summary>最近检查记录</summary><div id="run-log"></div></details></section>
-<div class="admin-columns"><section class="panel"><h2 id="form-title">添加真实物料</h2><p class="section-description">请先确认作品和发布账号。系统校验链接格式，不代替真实性审核。</p><form id="material-form">
+<div class="admin-columns"><section class="panel"><h2 id="form-title">添加真实物料</h2><p class="section-description">粘贴分享内容 → 解析链接 → 核对后保存。也可直接手动填写。</p>
+<div id="resolve-box"><label>作品链接或整段分享文案<textarea id="share-input" rows="3" maxlength="8000" placeholder="直接粘贴从平台复制的分享内容，保留一个作品链接即可"></textarea></label><button id="resolve-button" type="button">解析链接</button><p id="resolve-message" role="status"></p><p class="section-description">解析不会保存物料，也不会启动自动同步。无法取得的字段请人工核对后补充。</p></div>
+<form id="material-form">
 <label>发布账号<select id="edit-account" required></select></label><label>平台<select id="edit-platform" required></select></label>
 <label>具体作品链接<input id="edit-url" type="url" required maxlength="2048" placeholder="https://www.bilibili.com/video/BV…"></label>
 <label>原帖发布时间（北京时间，可留空）<input id="edit-time" type="datetime-local" step="1"></label>
 <label>标题或文案（可留空）<textarea id="edit-text" rows="5" maxlength="5000"></textarea></label>
-<div class="form-actions"><button id="save-button" type="submit">保存物料</button><button type="button" id="cancel-edit" class="secondary" hidden>取消编辑</button></div><p id="form-message" role="status"></p>
+<div class="form-actions"><button id="save-button" type="submit">确认并保存物料</button><button type="button" id="cancel-edit" class="secondary" hidden>取消编辑</button></div><p id="form-message" role="status"></p>
 </form></section>
 <section class="panel"><div class="section-heading"><h2>已收录物料</h2><button id="refresh-list" class="secondary">刷新列表</button></div><p class="section-description">每页20条；删除后将从公开列表隐藏。</p><div id="materials"></div><button id="more" class="secondary" hidden>加载更多</button><p id="list-message" role="status"></p></section></div>
 </div><footer>TOP · 仅管理员可修改物料</footer></main>
