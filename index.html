@@ -13,29 +13,53 @@
   <a class="skip" href="#latest">跳到最新动态</a>
   <header class="hero">
     <div class="hero-art" aria-hidden="true"></div>
-    <div class="hero-copy"><p class="eyebrow">OUR LITTLE WONDERLAND</p><h1>TOP<span class="title-star" aria-hidden="true">✧</span></h1><p class="handwriting">the way to the top</p><h2>登陆少年组合 · 物料站</h2><p class="tagline">一个入口，收藏每一份精彩</p></div>
+    <div class="hero-copy"><h1>TOP<span class="title-star" aria-hidden="true">✧</span></h1><p class="handwriting">the way to the top</p><h2>登陆少年组合</h2></div>
   </header>
   <nav class="main-nav" aria-label="主要板块">
     <a href="#latest" class="active" aria-current="location"><span aria-hidden="true">✧</span> 最新动态</a>
-    <a href="#official"><span aria-hidden="true">♧</span> 官方账号</a>
-    <a href="#members"><span aria-hidden="true">♡</span> 成员账号</a>
+    <a href="#accounts">账号导航</a>
   </nav>
   <main class="layout">
     <section id="latest" class="panel feed-panel" aria-labelledby="latest-title">
-      <div class="section-heading"><div><p class="eyebrow">MOMENTS TO KEEP</p><h2 id="latest-title"><span aria-hidden="true">✦</span> 最新动态</h2></div><span class="small-badge">一起期待新的相遇</span></div>
-      <p class="section-description">在这里，遇见组合与成员的精彩日常。</p>
-      <div class="filters"><div class="platform-filters" role="group" aria-label="按平台筛选"><button data-platform="all" aria-pressed="true">全部</button><button data-platform="weibo" aria-pressed="false">微博</button><button data-platform="douyin" aria-pressed="false">抖音</button><button data-platform="kuaishou" aria-pressed="false">快手</button><button data-platform="bilibili" aria-pressed="false">B站</button></div><label class="account-filter">发布账号 <select id="account-filter"><option value="all">全部账号</option></select></label></div>
+      <div class="section-heading"><div><h2 id="latest-title">最新动态</h2></div></div>
+
+      <section class="release-schedule" aria-labelledby="release-title">
+        <div class="release-heading">
+          <h3 id="release-title">更新倒计时</h3>
+          <span>暂定 · 北京时间</span>
+        </div>
+        <div class="release-grid">
+          <div class="release-slot" data-weekday="1" data-hour="17">
+            <h4>《ō、ó、ǒ、ò、o！》</h4>
+            <p>每周一 17:00</p>
+            <span class="release-countdown" role="timer"></span>
+            <a class="release-link" href="https://space.bilibili.com/3546657239075200/lists/3918126?type=season" target="_blank" rel="noopener noreferrer">B站官方合集 ↗</a>
+          </div>
+          <div class="release-slot" data-weekday="3" data-hour="18">
+            <h4>日常角</h4>
+            <p>每周三 18:00</p>
+            <span class="release-countdown" role="timer"></span>
+            <a class="release-link" href="https://space.bilibili.com/3546657239075200/lists/7595996?type=season" target="_blank" rel="noopener noreferrer">B站官方合集 ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <div class="filters"><div class="platform-filters" role="group" aria-label="按平台筛选"><button data-platform="all" aria-pressed="true">全部</button><button data-platform="weibo" aria-pressed="false">微博</button><button data-platform="douyin" aria-pressed="false">抖音</button><button data-platform="kuaishou" aria-pressed="false">快手</button><button data-platform="bilibili" aria-pressed="false">B站</button></div><div class="account-filter"><div class="account-filter-heading"><span id="account-filter-label">发布账号</span><button type="button" id="clear-accounts">清除筛选</button></div><div class="account-chips" id="account-filter" role="group" aria-labelledby="account-filter-label"><button type="button" data-account="all" aria-pressed="true">全部账号</button></div></div></div>
       <div id="feed" aria-live="polite" aria-busy="true"><div class="empty-state"><span class="empty-symbol" aria-hidden="true">✧</span><h3>正在打开物料收藏夹</h3><p>请稍候片刻</p></div></div>
       <button id="load-more" class="load-more" hidden>查看更多动态 ↓</button>
-      <div id="sync-status" class="sync-status"></div>
-      <p class="feed-note">本站仅汇总动态入口，完整内容请前往原平台查看。</p>
+
+
     </section>
     <aside class="account-column">
-      <section id="official" class="panel" aria-labelledby="official-title"><div class="section-heading"><div><p class="eyebrow">STAY CONNECTED</p><h2 id="official-title"><span aria-hidden="true">✦</span> 官方账号</h2></div><span aria-hidden="true" class="heading-flower">✧</span></div><p class="section-description">关注登陆少年，收藏每一次相遇。</p><div id="official-accounts"></div></section>
-      <section id="members" class="panel" aria-labelledby="members-title"><div class="section-heading"><div><p class="eyebrow">A LITTLE CLOSER</p><h2 id="members-title"><span aria-hidden="true">♡</span> 成员账号</h2></div><span aria-hidden="true" class="heading-flower">✧</span></div><p class="section-description">各自闪耀，一起向上。</p><div id="member-accounts"></div><p class="account-note">仅收录已确认的账号，更多入口陆续补充。</p></section>
+      <section id="accounts" class="panel account-navigation" aria-labelledby="accounts-title">
+        <div class="section-heading"><div><h2 id="accounts-title">账号导航</h2></div></div>
+
+        <div id="platform-accounts" aria-busy="true"></div>
+
+      </section>
     </aside>
   </main>
-  <footer><div aria-hidden="true">✧ ───── ✦ ───── ✧</div><p>THE WAY TO THE TOP</p><small>非官方粉丝整理站 · 仅用于交流分享</small></footer>
+  <footer><div aria-hidden="true">✧ ───── ✦ ───── ✧</div><p>THE WAY TO THE TOP</p></footer>
   <noscript><p class="noscript">请启用 JavaScript 查看账号和动态。<a href="https://space.bilibili.com/3546657239075200">登陆少年组合 B站主页</a></p></noscript>
 </body>
 </html>

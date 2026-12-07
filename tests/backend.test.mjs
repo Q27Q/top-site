@@ -9,7 +9,7 @@ import {handleApi} from '../server/api.js';
 import {authenticate} from '../server/auth.js';
 let mf,db;
 const sample={platform:'bilibili',accountId:'official',url:'https://www.bilibili.com/video/BV1KXKw6TEkf',text:'真实作品测试',publishedAt:'2026-07-18T17:00:00+08:00'};
-before(async()=>{mf=new Miniflare(convertV4MiniflareOptions({modules:true,script:'export default {fetch(){return new Response("test")}}',d1Databases:['DB']}));db=await mf.getD1Database('DB');const sql=await readFile(new URL('../migrations/0001_initial.sql',import.meta.url),'utf8');await db.exec(sql.replace(/\n/g,' ')); await db.exec((await readFile(new URL('../migrations/0002_sync_origin.sql',import.meta.url),'utf8')).replace(/\n/g,' '));});
+before(async()=>{mf=new Miniflare(convertV4MiniflareOptions({modules:true,script:'export default {fetch(){return new Response("test")}}',d1Databases:['DB']}));db=await mf.getD1Database('DB');const sql=await readFile(new URL('../migrations/0001_initial.sql',import.meta.url),'utf8');await db.exec(sql.replace(/\n/g,' ')); await db.exec((await readFile(new URL('../migrations/0002_sync_origin.sql',import.meta.url),'utf8')).replace(/\n/g,' '));await db.exec('ALTER TABLE materials ADD COLUMN cover_url TEXT');});
 after(async()=>{await mf?.dispose();});
 test('Profile links, unsafe schemes and wrong account/platform are rejected',()=>{
  for(const url of ['https://space.bilibili.com/3546657239075200','https://www.bilibili.com.evil.test/video/BV1KXKw6TEkf','javascript:alert(1)','https://me:password@www.bilibili.com/video/BV1KXKw6TEkf'])assert.throws(()=>validateMaterial({...sample,url}));
@@ -60,4 +60,31 @@ test('Concurrent checks share a platform lock',async()=>{
  const running=runSync(db,'bilibili','scheduled',adapters);
  for(let i=0;i<100;i++){const row=await db.prepare("SELECT lock_token FROM platform_state WHERE platform='bilibili'").first();if(row.lock_token)break;await new Promise(r=>setTimeout(r,5));}
  const duplicate=await runSync(db,'bilibili','scheduled',adapters);assert.equal(duplicate.status,'running');unblock();assert.equal((await running).status,'success');
+});
+
+test('Cover-only edits persist, clear, increment revisions and reject unsafe URLs',async()=>{
+ const item={...sample,url:'https://www.bilibili.com/video/BV1aaaaaaaaa',coverUrl:'https://i0.hdslb.com/cover.jpg'};
+ const saved=await saveMaterial(db,item,'tester');
+ const find=async()=>(await listMaterials(db,new URLSearchParams({platform:'bilibili'}))).items.find(i=>i.id===saved.item.id);
+ assert.equal((await find()).coverUrl,item.coverUrl);
+ const cleared=await saveMaterial(db,{...item,coverUrl:null,revision:1},'tester',saved.item.id);assert.equal(cleared.item.revision,2);assert.equal((await find()).coverUrl,null);
+ await assert.rejects(saveMaterial(db,{...item,coverUrl:'javascript:alert(1)',revision:2},'tester',saved.item.id),e=>e.status===400);
+});
+
+
+test('Multi-account union filters compose with platform and stable pagination',async()=>{
+ const saved=[];
+ for(const [i,accountId] of ['official','zhuzhixin','suxinhao'].entries()){
+  saved.push(await saveMaterial(db,{platform:'weibo',accountId,url:`https://m.weibo.cn/detail/${900000+i}`,text:'多选筛选测试',publishedAt:'2026-02-01T00:00:00Z'},'test'));
+ }
+ const first=await listMaterials(db,new URLSearchParams({platform:'weibo',account:'zhuzhixin,official',limit:'1'}));
+ assert.equal(first.items.length,1);assert.ok(first.nextCursor);
+ const second=await listMaterials(db,new URLSearchParams({platform:'weibo',account:'official,zhuzhixin,official',limit:'1',cursor:first.nextCursor}));
+ assert.deepEqual(new Set([...first.items,...second.items].map(i=>i.accountId)),new Set(['official','zhuzhixin']));
+ assert.equal(second.nextCursor,null);
+ await assert.rejects(listMaterials(db,new URLSearchParams({account:'official',cursor:first.nextCursor})),e=>e.status===400);
+ for(const account of ['official,unknown','all,official','official,'])await assert.rejects(listMaterials(db,new URLSearchParams({account})),e=>e.status===400);
+ const bili=await listMaterials(db,new URLSearchParams({platform:'bilibili',account:'official,zhuzhixin'}));
+ assert.ok(bili.items.every(i=>i.platform==='bilibili'&&i.accountId==='official'));
+ for(const result of saved)await deleteMaterial(db,result.item.id,1,'test');
 });

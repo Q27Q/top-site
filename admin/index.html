@@ -9,6 +9,7 @@
 <form id="material-form">
 <label>发布账号<select id="edit-account" required></select></label><label>平台<select id="edit-platform" required></select></label>
 <label>具体作品链接<input id="edit-url" type="url" required maxlength="2048" placeholder="https://www.bilibili.com/video/BV…"></label>
+<label>封面图片链接（可留空）<input id="edit-cover" type="url" maxlength="2048" placeholder="https://…"><small>自动获取失败时可手动填写；失效图片将显示浅紫色占位。</small></label>
 <label>原帖发布时间（北京时间，可留空）<input id="edit-time" type="datetime-local" step="1"></label>
 <label>标题或文案（可留空）<textarea id="edit-text" rows="5" maxlength="5000"></textarea></label>
 <div class="form-actions"><button id="save-button" type="submit">确认并保存物料</button><button type="button" id="cancel-edit" class="secondary" hidden>取消编辑</button></div><p id="form-message" role="status"></p>

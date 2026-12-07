@@ -1,5 +1,13 @@
 # 独立 Cloudflare 测试环境
 
+## 2026-12-07 正式发布记录
+
+正式域名为 `thewaytothetop.cc.cd`，Pages 项目为 `top-site`。生产发布 `336fb127-e88b-464c-9450-1d4fc5ca7a4b` 使用已验证的本地构建，通过 Wrangler 上传至 `main` 生产环境。此前的生产部署仍保留，可从 Pages 记录回滚。仓库的根配置仍供本地测试使用，正式配置位于本机忽略的 `.wrangler/release-cloud/production.toml`，本次没有合并或推送 Git 分支。
+
+生产 D1 `top-site-prod` 已应用迁移 0001 至 0004，并录入五条已核实的组合官方物料。Cloudflare Access 已保护正式域名的后台与管理 API，用户已验证邮箱验证码登录。已检查匿名访问正式首页、带 D1 数据的动态 API 和后台登录跳转。B 站检查继续在 Codex 聊天中运行，站点平台自动入库仍关闭。
+
+以下为独立测试项目的原始配置说明。
+
 当前仅完成本地验证；Wrangler未登录，未创建远程资源、未部署正式网站、未合并main。
 
 ## 需要的免费资源

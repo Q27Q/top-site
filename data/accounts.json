@@ -1,7 +1,347 @@
 {
-  "platforms": {"weibo":"微博","douyin":"抖音","kuaishou":"快手","bilibili":"B站"},
+  "platforms": {
+    "weibo": "微博",
+    "douyin": "抖音",
+    "kuaishou": "快手",
+    "bilibili": "B站"
+  },
   "accounts": [
-    {"id":"official","name":"登陆少年组合","type":"official","avatar":"assets/official-avatar.webp","links":{"weibo":"https://weibo.com/u/7854957897","douyin":"https://v.douyin.com/HvHdkUbiFGk/","kuaishou":"https://www.kuaishou.com/profile/3x8tsjyjyr9sgds","bilibili":"https://space.bilibili.com/3546657239075200"}},
-    {"id":"zhangji","name":"张极","type":"member","links":{"weibo":"https://weibo.com/u/7026420593","kuaishou":"https://www.kuaishou.com/profile/3xjah6h9pgfnbx2"}}
+    {
+      "id": "official",
+      "name": "登陆少年组合",
+      "type": "official",
+      "avatar": "assets/avatars/official.jpg",
+      "links": {
+        "weibo": "https://weibo.com/u/7854957897",
+        "douyin": "https://v.douyin.com/HvHdkUbiFGk/",
+        "kuaishou": "https://www.kuaishou.com/profile/3x8tsjyjyr9sgds",
+        "bilibili": "https://space.bilibili.com/3546657239075200"
+      },
+      "avatarSource": {
+        "platform": "bilibili",
+        "url": "https://space.bilibili.com/3546657239075200",
+        "imageUrl": "https://i1.hdslb.com/bfs/face/e5ec6b64e6ae48b9d8616b38c9945eece8242f5b.jpg",
+        "label": "B站已核实账号",
+        "fetchedAt": "2026-10-29T14:41:12.456Z"
+      },
+      "profiles": {
+        "weibo": {
+          "uid": "7854957897",
+          "idLabel": "UID",
+          "avatar": "assets/avatars/official-weibo.jpg",
+          "avatarSource": {
+            "platform": "weibo",
+            "url": "https://weibo.com/u/7854957897",
+            "imageUrl": "https://tvax4.sinaimg.cn/crop.0.0.1080.1080.180/008zABnjly8ifu02nstuaj30u00u0q5e.jpg",
+            "label": "微博账号主页",
+            "fetchedAt": "2026-10-30T14:45:51.228Z",
+            "method": "browser-visible-profile"
+          },
+          "name": "登陆少年组合"
+        },
+        "kuaishou": {
+          "uid": "3x8tsjyjyr9sgds",
+          "idLabel": "主页ID",
+          "handle": "TransFormProject",
+          "avatar": "assets/avatars/official-kuaishou.jpg",
+          "avatarSource": {
+            "platform": "kuaishou",
+            "url": "https://www.kuaishou.com/profile/3x8tsjyjyr9sgds",
+            "imageUrl": "https://p2.a.yximgs.com/uhead/AB/2025/08/29/13/BMjAyNTA4MjkxMzM0MTFfMzc2MjY0MzkyMV8yX2hkNzE4XzQ5_s.jpg",
+            "label": "快手账号主页",
+            "fetchedAt": "2026-10-30T14:45:51.358Z",
+            "method": "browser-visible-profile"
+          },
+          "name": "登陆少年组合"
+        },
+        "bilibili": {
+          "uid": "3546657239075200",
+          "avatar": "assets/avatars/official.jpg",
+          "avatarSource": {
+            "platform": "bilibili",
+            "url": "https://space.bilibili.com/3546657239075200",
+            "imageUrl": "https://i1.hdslb.com/bfs/face/e5ec6b64e6ae48b9d8616b38c9945eece8242f5b.jpg",
+            "label": "B站已核实账号",
+            "fetchedAt": "2026-10-29T14:41:12.456Z"
+          },
+          "name": "登陆少年组合"
+        },
+        "douyin": {
+          "uid": "MS4wLjABAAAAbnW4pyPFX_aNfKOxW214dE24dpvPCOW31GjGV1olmz8",
+          "idLabel": "主页ID",
+          "idSource": "已确认短链的官方302跳转 sec_uid"
+        }
+      }
+    },
+    {
+      "id": "zhangji",
+      "name": "张极",
+      "type": "member",
+      "links": {
+        "weibo": "https://weibo.com/u/7026420593",
+        "kuaishou": "https://www.kuaishou.com/profile/3xjah6h9pgfnbx2"
+      },
+      "profiles": {
+        "weibo": {
+          "uid": "7026420593",
+          "idLabel": "UID",
+          "avatar": "assets/avatars/zhangji-weibo.jpg",
+          "avatarSource": {
+            "platform": "weibo",
+            "url": "https://weibo.com/u/7026420593",
+            "imageUrl": "https://tvax1.sinaimg.cn/crop.0.0.1080.1080.1024/007Fw8Yply8iftzy2i3ycj30u00u0jt7.jpg",
+            "label": "微博账号主页",
+            "fetchedAt": "2026-10-30T14:45:51.156Z",
+            "method": "browser-visible-profile"
+          },
+          "name": "TOP登陆少年-张极"
+        },
+        "kuaishou": {
+          "uid": "3xjah6h9pgfnbx2",
+          "idLabel": "主页ID",
+          "handle": "5143879920",
+          "avatar": "assets/avatars/zhangji-kuaishou.jpg",
+          "avatarSource": {
+            "platform": "kuaishou",
+            "url": "https://www.kuaishou.com/profile/3xjah6h9pgfnbx2",
+            "imageUrl": "https://p2.a.yximgs.com/uhead/AB/2025/11/14/18/BMjAyNTExMTQxODU5MDFfNTE0Mzg3OTkyMF8yX2hkNTNfNTY=_s.jpg",
+            "label": "快手账号主页",
+            "fetchedAt": "2026-10-30T14:45:51.349Z",
+            "method": "browser-visible-profile"
+          },
+          "name": "TOP登陆少年-张极"
+        }
+      }
+    },
+    {
+      "id": "zhuzhixin",
+      "name": "朱志鑫",
+      "type": "member",
+      "links": {
+        "weibo": "https://weibo.com/u/7449707763",
+        "kuaishou": "https://www.kuaishou.com/profile/3xywpkgu5yh8236"
+      },
+      "verification": {
+        "weibo": {
+          "checkedAt": "2026-10-29",
+          "uid": "7449707763",
+          "name": "TOP登陆少年-朱志鑫",
+          "source": "https://weibo.com/u/7449707763",
+          "basis": "公开索引主页标注时代峰峻旗下登陆少年组合成员/队长，并与组合官方点名帖交叉核对",
+          "association": "https://weibo.com/7854957897/OvVTntrvF"
+        },
+        "kuaishou": {
+          "checkedAt": "2026-10-30",
+          "uid": "3xywpkgu5yh8236",
+          "name": "TOP登陆少年-朱志鑫",
+          "source": "https://www.kuaishou.com/profile/3xywpkgu5yh8236",
+          "basis": "平台搜索定位主页，主页展示时代峰峻旗下组合身份、匹配昵称及快手号；与快手官方五位成员入驻公告交叉核对",
+          "association": "https://weibo.com/2127096323/5245646534873833"
+        }
+      },
+      "profiles": {
+        "weibo": {
+          "uid": "7449707763",
+          "idLabel": "UID",
+          "avatar": "assets/avatars/zhuzhixin-weibo.jpg",
+          "avatarSource": {
+            "platform": "weibo",
+            "url": "https://weibo.com/u/7449707763",
+            "imageUrl": "https://tvax4.sinaimg.cn/crop.0.0.1080.1080.180/0088adiPly8iftzw2fctxj30u00u0dhx.jpg",
+            "label": "微博账号主页",
+            "fetchedAt": "2026-10-30T14:45:51.252Z",
+            "method": "browser-visible-profile"
+          },
+          "name": "TOP登陆少年-朱志鑫"
+        },
+        "kuaishou": {
+          "uid": "3xywpkgu5yh8236",
+          "idLabel": "主页ID",
+          "handle": "5143481229",
+          "avatar": "assets/avatars/zhuzhixin-kuaishou.jpg",
+          "avatarSource": {
+            "platform": "kuaishou",
+            "url": "https://www.kuaishou.com/profile/3xywpkgu5yh8236",
+            "imageUrl": "https://p1.a.yximgs.com/uhead/AB/2026/02/10/15/BMjAyNjAyMTAxNTEyMzNfNTE0MzQ4MTIyOV8yX2hkNDQ0XzY4_s.jpg",
+            "label": "快手账号主页",
+            "fetchedAt": "2026-10-30T14:45:51.406Z",
+            "method": "browser-visible-profile"
+          },
+          "name": "TOP登陆少年-朱志鑫"
+        }
+      }
+    },
+    {
+      "id": "zhangzeyu",
+      "name": "张泽禹",
+      "type": "member",
+      "links": {
+        "weibo": "https://weibo.com/u/7626514031",
+        "kuaishou": "https://www.kuaishou.com/profile/3x33xecbs7wgsyq"
+      },
+      "verification": {
+        "weibo": {
+          "checkedAt": "2026-10-29",
+          "uid": "7626514031",
+          "name": "TOP登陆少年-张泽禹",
+          "source": "https://weibo.com/u/7626514031",
+          "basis": "公开索引主页标注时代峰峻旗下登陆少年组合成员/队长，并与组合官方点名帖交叉核对",
+          "association": "https://weibo.com/7854957897/OvVTntrvF"
+        },
+        "kuaishou": {
+          "checkedAt": "2026-10-31",
+          "uid": "3x33xecbs7wgsyq",
+          "name": "TOP登陆少年-张泽禹",
+          "source": "https://www.kuaishou.com/profile/3x33xecbs7wgsyq",
+          "basis": "快手站内用户搜索定位；主页认证区明确标注北京时代峰峻旗下登陆少年组合成员 张泽禹；核对主页ID、快手号及组合活动作品。",
+          "association": "https://weibo.com/2127096323/5245646534873833"
+        }
+      },
+      "profiles": {
+        "weibo": {
+          "uid": "7626514031",
+          "idLabel": "UID",
+          "avatar": "assets/avatars/zhangzeyu-weibo.jpg",
+          "avatarSource": {
+            "platform": "weibo",
+            "url": "https://weibo.com/u/7626514031",
+            "imageUrl": "https://tvax4.sinaimg.cn/crop.0.0.1073.1073.180/008k84GPly8iftzxbhu0gj30tt0ttab0.jpg",
+            "label": "微博账号主页",
+            "fetchedAt": "2026-10-30T14:45:51.276Z",
+            "method": "browser-visible-profile"
+          },
+          "name": "TOP登陆少年-张泽禹"
+        },
+        "kuaishou": {
+          "name": "TOP登陆少年-张泽禹",
+          "uid": "3x33xecbs7wgsyq",
+          "handle": "5143851202",
+          "avatar": "assets/avatars/zhangzeyu-kuaishou.jpg",
+          "avatarSource": {
+            "platform": "kuaishou",
+            "url": "https://www.kuaishou.com/profile/3x33xecbs7wgsyq",
+            "imageUrl": "https://p1.a.yximgs.com/uhead/AB/2025/11/14/18/BMjAyNTExMTQxODU2NTZfNTE0Mzg1MTIwMl8yX2hkNDM5XzEwNg==_s.jpg",
+            "label": "快手账号主页",
+            "fetchedAt": "2026-10-31T09:44:40.097453+00:00",
+            "method": "browser-visible-profile"
+          }
+        }
+      }
+    },
+    {
+      "id": "zuohang",
+      "name": "左航",
+      "type": "member",
+      "links": {
+        "weibo": "https://weibo.com/u/6656507054",
+        "kuaishou": "https://www.kuaishou.com/profile/3x7vjxm6p58hb7e"
+      },
+      "verification": {
+        "weibo": {
+          "checkedAt": "2026-10-29",
+          "uid": "6656507054",
+          "name": "TOP登陆少年-左航",
+          "source": "https://weibo.com/u/6656507054",
+          "basis": "公开索引主页标注时代峰峻旗下登陆少年组合成员/队长，并与组合官方点名帖交叉核对",
+          "association": "https://weibo.com/7854957897/OvVTntrvF"
+        },
+        "kuaishou": {
+          "checkedAt": "2026-10-30",
+          "uid": "3x7vjxm6p58hb7e",
+          "name": "TOP登陆少年-左航",
+          "source": "https://www.kuaishou.com/profile/3x7vjxm6p58hb7e",
+          "basis": "平台搜索定位主页，主页展示时代峰峻旗下组合身份、匹配昵称及快手号；与快手官方五位成员入驻公告交叉核对",
+          "association": "https://weibo.com/2127096323/5245646534873833"
+        }
+      },
+      "profiles": {
+        "weibo": {
+          "uid": "6656507054",
+          "idLabel": "UID",
+          "avatar": "assets/avatars/zuohang-weibo.jpg",
+          "avatarSource": {
+            "platform": "weibo",
+            "url": "https://weibo.com/u/6656507054",
+            "imageUrl": "https://tvax4.sinaimg.cn/crop.0.0.1080.1080.180/007gu1z0ly8igqifbb80lj30u00u040c.jpg",
+            "label": "微博账号主页",
+            "fetchedAt": "2026-10-30T14:45:51.295Z",
+            "method": "browser-visible-profile"
+          },
+          "name": "TOP登陆少年-左航"
+        },
+        "kuaishou": {
+          "uid": "3x7vjxm6p58hb7e",
+          "idLabel": "主页ID",
+          "handle": "5143886592",
+          "avatar": "assets/avatars/zuohang-kuaishou.jpg",
+          "avatarSource": {
+            "platform": "kuaishou",
+            "url": "https://www.kuaishou.com/profile/3x7vjxm6p58hb7e",
+            "imageUrl": "https://p2.a.yximgs.com/uhead/AB/2025/11/14/19/BMjAyNTExMTQxOTAwNDBfNTE0Mzg4NjU5Ml8yX2hkMTE3XzQ3Ng==_s.jpg",
+            "label": "快手账号主页",
+            "fetchedAt": "2026-10-30T14:45:51.419Z",
+            "method": "browser-visible-profile"
+          },
+          "name": "TOP登陆少年-左航"
+        }
+      }
+    },
+    {
+      "id": "suxinhao",
+      "name": "苏新皓",
+      "type": "member",
+      "links": {
+        "weibo": "https://weibo.com/u/7449968177",
+        "kuaishou": "https://www.kuaishou.com/profile/3xpqb7egx4gn37m"
+      },
+      "verification": {
+        "weibo": {
+          "checkedAt": "2026-10-29",
+          "uid": "7449968177",
+          "name": "TOP登陆少年-苏新皓",
+          "source": "https://weibo.com/u/7449968177",
+          "basis": "公开索引主页标注时代峰峻旗下登陆少年组合成员/队长，并与组合官方点名帖交叉核对",
+          "association": "https://weibo.com/7854957897/OvVTntrvF"
+        },
+        "kuaishou": {
+          "checkedAt": "2026-10-31",
+          "uid": "3xpqb7egx4gn37m",
+          "name": "TOP登陆少年-苏新皓",
+          "source": "https://www.kuaishou.com/profile/3xpqb7egx4gn37m",
+          "basis": "快手站内用户搜索定位；主页认证区明确标注北京时代峰峻旗下登陆少年组合成员 苏新皓；核对主页ID、快手号及组合活动作品。",
+          "association": "https://weibo.com/2127096323/5245646534873833"
+        }
+      },
+      "profiles": {
+        "weibo": {
+          "uid": "7449968177",
+          "idLabel": "UID",
+          "avatar": "assets/avatars/suxinhao-weibo.jpg",
+          "avatarSource": {
+            "platform": "weibo",
+            "url": "https://weibo.com/u/7449968177",
+            "imageUrl": "https://tvax4.sinaimg.cn/crop.0.0.1080.1080.180/0088bj33ly8iftzzmc3nwj30u00u0q4j.jpg",
+            "label": "微博账号主页",
+            "fetchedAt": "2026-10-30T14:45:51.314Z",
+            "method": "browser-visible-profile"
+          },
+          "name": "TOP登陆少年-苏新皓"
+        },
+        "kuaishou": {
+          "name": "TOP登陆少年-苏新皓",
+          "uid": "3xpqb7egx4gn37m",
+          "handle": "5143876701",
+          "avatar": "assets/avatars/suxinhao-kuaishou.jpg",
+          "avatarSource": {
+            "platform": "kuaishou",
+            "url": "https://www.kuaishou.com/profile/3xpqb7egx4gn37m",
+            "imageUrl": "https://p5.a.yximgs.com/uhead/AB/2026/02/10/15/BMjAyNjAyMTAxNTEwMzVfNTE0Mzg3NjcwMV8yX2hkNTkzXzk5MA==_s.jpg",
+            "label": "快手账号主页",
+            "fetchedAt": "2026-10-31T09:44:40.135329+00:00",
+            "method": "browser-visible-profile"
+          }
+        }
+      }
+    }
   ]
 }

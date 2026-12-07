@@ -8,7 +8,7 @@ let mf,db;
 const url='https://www.bilibili.com/video/BV1KXKw6TEkf';
 const detail={code:0,data:{bvid:'BV1KXKw6TEkf',title:'真实标题',pubdate:1784365200,owner:{mid:3546657239075200,name:'登陆少年组合'}}};
 const mock=async()=>Response.json(detail);
-before(async()=>{mf=new Miniflare(convertV4MiniflareOptions({modules:true,script:'export default {fetch(){return new Response("test")}}',d1Databases:['DB']}));db=await mf.getD1Database('DB');for(const file of ['0001_initial.sql','0002_sync_origin.sql','0003_resolve_limits.sql'])await db.exec((await readFile(new URL('../migrations/'+file,import.meta.url),'utf8')).replace(/\n/g,' '));});
+before(async()=>{mf=new Miniflare(convertV4MiniflareOptions({modules:true,script:'export default {fetch(){return new Response("test")}}',d1Databases:['DB']}));db=await mf.getD1Database('DB');for(const file of ['0001_initial.sql','0002_sync_origin.sql','0003_resolve_limits.sql','0004_material_cover.sql'])await db.exec((await readFile(new URL('../migrations/'+file,import.meta.url),'utf8')).replace(/\n/g,' '));});
 after(async()=>{await mf?.dispose();});
 test('Extract share text, normalize four platforms and reject ambiguity or unsafe links',()=>{
  assert.equal(extractLink(`0.12 口令 分享标题 ${url}?from=share 复制链接`).externalId,'video:BV1KXKw6TEkf');

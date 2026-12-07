@@ -1,8 +1,34 @@
 const $ = (selector) => document.querySelector(selector);
 const mobile = matchMedia('(max-width:760px)');
-const sections = ['latest', 'official', 'members'];
+const sections = ['latest', 'accounts'];
+const releaseSlots = [...document.querySelectorAll('.release-slot')].map(slot => ({
+  weekday: Number(slot.dataset.weekday),
+  hour: Number(slot.dataset.hour),
+  countdown: slot.querySelector('.release-countdown')
+}));
+
+function updateCountdowns() {
+  const now = Date.now();
+  const beijingOffset = 8 * 60 * 60 * 1000;
+  const beijing = new Date(now + beijingOffset);
+  for (const {weekday, hour, countdown} of releaseSlots) {
+    const daysAhead = (weekday - beijing.getUTCDay() + 7) % 7;
+    const target = Date.UTC(beijing.getUTCFullYear(), beijing.getUTCMonth(), beijing.getUTCDate() + daysAhead, hour) - beijingOffset;
+    const next = target > now ? target : target + 7 * 24 * 60 * 60 * 1000;
+    const seconds = Math.ceil((next - now) / 1000);
+    const days = Math.floor(seconds / 86400);
+    const hours = Math.floor(seconds / 3600) % 24;
+    const minutes = Math.floor(seconds / 60) % 60;
+    countdown.textContent = `${days}天 ${hours}时 ${minutes}分 ${seconds % 60}秒`;
+  }
+}
+
+updateCountdowns();
+setInterval(updateCountdowns, 1000);
+
 function navigate() {
-  const view = sections.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'latest';
+  const hash=location.hash.slice(1);
+  const view = ['official','members'].includes(hash)?'accounts':sections.includes(hash)?hash:'latest';
   document.body.dataset.view = view;
   document.querySelectorAll('.main-nav a').forEach(a => {
     const active = a.hash === `#${view}`;
@@ -36,48 +62,76 @@ export function isPostUrl(value, platform) {
   })[platform] || false;
 }
 function externalLink(url, text, className) { const a=el('a',className,text); a.href=url; a.target='_blank'; a.rel='noopener noreferrer'; return a; }
-function renderAccount(account, platforms) {
-  const card=el('article','account-card'), identity=el('div','identity');
-  if (account.avatar) { const img=el('img','avatar'); img.src=account.avatar; img.alt=''; img.width=51; img.height=51; identity.append(img); }
-  else { const avatar=el('span','avatar initial',account.name.slice(0,1)); avatar.setAttribute('aria-hidden','true'); identity.append(avatar); }
-  const info=el('div'); info.append(el('h3','',account.name),el('p','',account.type==='official'?'组合官方账号':'成员个人账号')); identity.append(info); card.append(identity);
-  const links=el('div','account-links');
-  Object.entries(account.links).forEach(([platform,url]) => {
-    if (!safeUrl(url)||!platforms[platform]) return;
-    const a=externalLink(url,'','platform-link'); a.setAttribute('aria-label',`${account.name} · ${platforms[platform]}主页（新窗口打开）`);
-    const icon=el('span',`platform-icon ${platform}`); icon.setAttribute('aria-hidden','true'); icon.innerHTML=`<svg viewBox="0 0 24 24">${icons[platform]||''}</svg>`;
-    a.append(icon,el('span','',platforms[platform])); links.append(a);
-  });
-  card.append(links); return card;
+const platformOrder=['bilibili','douyin','weibo','kuaishou'];
+const accountOrder=['official','zhuzhixin','zhangzeyu','zhangji','zuohang','suxinhao'];
+function renderAccountRow(account, platform, platforms) {
+  const row=el('li','account-row'),link=externalLink(account.links[platform],'','account-row-link');
+  const profile=account.profiles?.[platform]||{};
+  const displayName=profile.name||account.verification?.[platform]?.name||account.name;
+  link.setAttribute('aria-label',`${displayName} · ${platforms[platform]}主页（新窗口打开）`);
+  const nativeAvatar=profile.avatar,avatar=nativeAvatar||account.avatar;
+  const source=nativeAvatar?profile.avatarSource:account.avatarSource;
+  const fallback=()=>{const n=el('span','avatar initial','✧');n.setAttribute('aria-hidden','true');return n;};
+  const info=el('span','account-row-info'),name=el('span','account-row-name',displayName);
+  info.append(name);
+  if(avatar&&source?.platform!==platform)link.title=`头像来源：${platforms[source?.platform]||'已核实账号'}`;
+  if(avatar){const img=el('img','avatar');img.alt='';img.width=40;img.height=40;img.loading='lazy';img.referrerPolicy='no-referrer';img.addEventListener('error',()=>{img.replaceWith(fallback());},{once:true});img.src=avatar;link.append(img);}else link.append(fallback());
+  link.append(info);row.append(link);return row;
+}
+function renderAccountNavigation(config){
+ const root=$('#platform-accounts');root.replaceChildren();
+ for(const platform of platformOrder){
+  const accounts=config.accounts.filter(a=>safeUrl(a.links[platform])).sort((a,b)=>accountOrder.indexOf(a.id)-accountOrder.indexOf(b.id));
+  const group=el('section',`account-platform account-platform-${platform}`),heading=el('h3','account-platform-title');heading.id=`nav-${platform}`;group.setAttribute('aria-labelledby',heading.id);
+  const icon=el('span',`platform-icon ${platform}`);icon.setAttribute('aria-hidden','true');icon.innerHTML=`<svg viewBox="0 0 24 24">${icons[platform]}</svg>`;
+  heading.append(icon,el('span','',config.platforms[platform]));
+  const list=el('ul','account-list');for(const account of accounts)list.append(renderAccountRow(account,platform,config.platforms));
+  group.append(heading,list);if(!accounts.length)group.append(el('p','account-note','暂无已确认账号'));root.append(group);
+ }
+ root.setAttribute('aria-busy','false');
 }
 const formatTime = value => value && Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(value)) : null;
-function empty(title,description) { const box=el('div','empty-state'); const symbol=el('span','empty-symbol','✧'); symbol.setAttribute('aria-hidden','true'); box.append(symbol,el('h3','',title),el('p','',description),el('p','empty-caption','GOOD THINGS ARE ON THEIR WAY')); $('#feed').replaceChildren(box); }
+function empty(title,description) { const box=el('div','empty-state'); const symbol=el('span','empty-symbol','✧'); symbol.setAttribute('aria-hidden','true'); box.append(symbol,el('h3','',title));if(description)box.append(el('p','',description)); $('#feed').replaceChildren(box); }
 async function readJson(path) { const response=await fetch(path,{cache:'no-cache'}); if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); }
 async function init() {
   let config;
   try { config=await readJson('data/accounts.json'); if (!Array.isArray(config.accounts)||!config.platforms) throw new Error('Invalid accounts'); }
-  catch { empty('账号资料暂时未能加载','请刷新页面后重试。'); ['#official-accounts','#member-accounts'].forEach(id=>$(id).append(el('p','account-note','账号资料加载失败，请刷新重试。'))); $('#feed').setAttribute('aria-busy','false'); return; }
+  catch { empty('账号资料暂时未能加载','请刷新页面后重试。'); $('#platform-accounts').append(el('p','account-note','账号资料加载失败，请刷新重试。'));$('#platform-accounts').setAttribute('aria-busy','false'); $('#feed').setAttribute('aria-busy','false'); return; }
   const accounts=new Map(config.accounts.map(a=>[a.id,a]));
-  config.accounts.forEach(account=>{ $(account.type==='official'?'#official-accounts':'#member-accounts').append(renderAccount(account,config.platforms)); const option=el('option','',account.name); option.value=account.id; $('#account-filter').append(option); });
-  let platform='all',accountId='all',cursor=null,sequence=0,items=[];
+  renderAccountNavigation(config);
+  [...config.accounts].sort((a,b)=>accountOrder.indexOf(a.id)-accountOrder.indexOf(b.id)).forEach(account=>{ const option=el('button','',account.name); option.type='button';option.dataset.account=account.id;option.setAttribute('aria-pressed','false');$('#account-filter').append(option); });
+  const selectedAccounts=new Set();
+  let platform='all',cursor=null,sequence=0,items=[];
   async function load(append=false){
     const requestId=++sequence;
     $('#feed').setAttribute('aria-busy','true'); $('#load-more').disabled=true;
-    const params=new URLSearchParams({platform,account:accountId});
+    const params=new URLSearchParams({platform,account:[...selectedAccounts].sort().join(',')||'all'});
     if(append&&cursor)params.set('cursor',cursor);
     try{
       const data=await readJson('/api/updates?'+params);
       if(requestId!==sequence)return;
       items=append?[...items,...data.items]:data.items;cursor=data.nextCursor;
       $('#feed').replaceChildren();$('#load-more').hidden=!cursor;
-      if(!items.length)empty(platform==='all'&&accountId==='all'?'最新物料正在收集中 ✨':'暂时没有符合筛选的动态','这里还没有收录对应动态，不代表账号没有更新。可以通过账号入口查看原平台。');
+      if(!items.length)empty(platform==='all'&&!selectedAccounts.size?'最新物料正在收集中 ✨':'暂时没有符合筛选的动态','');
       for(const item of items){
         if(!accounts.has(item.accountId)||!isPostUrl(item.url,item.platform))continue;
         const card=el('article','feed-card'),header=el('header');
+        if(item.platform!=='bilibili'){
+          header.append(el('strong','',accounts.get(item.accountId).name),el('span','',config.platforms[item.platform]));
+          const published=formatTime(item.publishedAt);
+          const time=el(published?'time':'p','',published?`${published}（北京时间）`:'发布时间未知');
+          if(published)time.dateTime=item.publishedAt;
+          card.append(header,time);
+          $('#feed').append(card);
+          continue;
+        }
+        const cover=externalLink(item.url,'','cover-link');cover.setAttribute('aria-label',`${accounts.get(item.accountId).name}：查看原帖`);
+        const placeholder=el('span','cover-placeholder','✧ 暂无可用封面');cover.append(placeholder);
+        if(safeUrl(item.coverUrl)){const img=el('img','material-cover');img.alt='作品封面';img.loading='lazy';img.referrerPolicy='no-referrer';img.addEventListener('error',()=>img.remove(),{once:true});img.src=item.coverUrl;cover.append(img);}card.append(cover);
         header.append(el('strong','',accounts.get(item.accountId).name),el('span','',config.platforms[item.platform]));card.append(header);
         const published=formatTime(item.publishedAt);
         if(published){const time=el('time','',`原帖发布于 ${published}（北京时间）`);time.dateTime=item.publishedAt;card.append(time);}
-        card.append(el('h3','',item.text||'查看这条动态'),externalLink(item.url,'查看原帖 ↗','original-link'));$('#feed').append(card);
+        const title=el('h3');title.append(externalLink(item.url,item.text||'查看这条动态','card-title-link'));card.append(title,externalLink(item.url,'查看原帖 ↗','original-link'));$('#feed').append(card);
       }
     }catch{
       if(requestId!==sequence)return;
@@ -86,18 +140,20 @@ async function init() {
     }finally{if(requestId===sequence){$('#feed').setAttribute('aria-busy','false');$('#load-more').disabled=false;}}
   }
   document.querySelectorAll('[data-platform]').forEach(button=>button.addEventListener('click',()=>{platform=button.dataset.platform;cursor=null;document.querySelectorAll('[data-platform]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));load();}));
-  $('#account-filter').addEventListener('change',event=>{accountId=event.target.value;cursor=null;load();});
+  function updateAccountFilter(){
+    document.querySelectorAll('[data-account]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.account==='all'?!selectedAccounts.size:selectedAccounts.has(b.dataset.account))));
+    cursor=null;load();
+  }
+  $('#account-filter').addEventListener('click',event=>{
+    const button=event.target.closest('button[data-account]');if(!button)return;
+    const id=button.dataset.account;
+    if(id==='all')selectedAccounts.clear();
+    else if(selectedAccounts.has(id))selectedAccounts.delete(id);
+    else selectedAccounts.add(id);
+    updateAccountFilter();
+  });
+  $('#clear-accounts').addEventListener('click',()=>{selectedAccounts.clear();updateAccountFilter();});
   $('#load-more').addEventListener('click',()=>load(true));
   load();
-  try{
-    const data=await readJson('/api/status');
-    const details=el('details');details.append(el('summary','','数据收录与检查状态'));
-    for(const [id,name] of Object.entries(config.platforms)){
-      const check=data.checks[id];
-      details.append(el('p','',`${name} · ${check.enabled?'自动检查已启用':'自动检查未启用'} · 最近成功检查：${formatTime(check.lastSuccessAt)||'暂无记录'} · 最近失败：${formatTime(check.lastFailureAt)||'暂无记录'}`));
-      if(check.lastFailureReason)details.append(el('p','',check.lastFailureReason));
-    }
-    details.append(el('p','',`${data.schedule}。检查时间与原帖发布时间分别记录，时间均为北京时间。`));$('#sync-status').append(details);
-  }catch{$('#sync-status').append(el('p','','检查状态暂时无法读取，不影响账号导航。'));}
 }
 init();

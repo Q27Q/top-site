@@ -26,6 +26,17 @@
 
 目前四个平台均未通过完整自动发现验证，保持禁用；管理员仍可维护物料。未来启用需要代码验证和数据库标志同时通过。
 
+本机可运行 `node scripts/check-bilibili.mjs`（需安装 bili-cli）。它按已配置的 B 站 UID 获取最多五条投稿，逐条核实作者和发布时间，然后输出 JSON 和作品直达链接。它只读取平台数据，无需启动站点或连接 D1。
+
 运行 `npm test`、`node scripts/verify.mjs`、`npm run build`。保持本地 Pages 运行后执行 `npm run test:integration`；它会向本地D1添加两条真实历史作品。测试适配器不代表真实平台已可用。
+
+Windows 受限环境中，如果 Miniflare 初始化 D1 时返回内部错误，可在当前 PowerShell 会话把临时目录设到仓库内后重试。
+
+```powershell
+New-Item -ItemType Directory -Force .wrangler/tmp | Out-Null
+$env:TEMP = Join-Path $PWD '.wrangler/tmp'
+$env:TMP = $env:TEMP
+npm test
+```
 
 详见 [配置说明](docs/cloudflare-setup.md)、[测试报告](docs/backend-test-report.md)、[平台研究](docs/sync-feasibility.md)。当前数据库ID为占位符，不可直接部署。

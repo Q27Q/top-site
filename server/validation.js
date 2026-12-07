@@ -24,6 +24,10 @@ export function normalizePost(platform,value){
  if(!id)fail('链接不是受支持的具体作品。请展开分享短链；B站视频请使用 BV 链接，不能填写账号主页。');
  return {externalId:id,url:canonical};
 }
+export function imageUrl(value){
+ if(!value)return null;
+ try{const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password||u.port||value.length>2048||u.hostname==='localhost'||!u.hostname.includes('.')||/^[\d.]+$/.test(u.hostname)||u.hostname.includes(':')||/\.(local|internal|localhost)$/.test(u.hostname))return null;return u.href;}catch{return null;}
+}
 export function validateMaterial(input){
  if(!input||typeof input!=='object')fail('物料格式无效。');
  const account=accounts.find(a=>a.id===input.accountId);
@@ -36,7 +40,8 @@ export function validateMaterial(input){
   if(typeof input.publishedAt!=='string'||!/(Z|[+-]\d{2}:\d{2})$/.test(input.publishedAt)||!Number.isFinite(Date.parse(input.publishedAt)))fail('发布时间须为含时区的有效日期。');
   publishedAt=new Date(input.publishedAt).toISOString();
  }
- return {platform:input.platform,accountId:account.id,...post,text:text.trim(),publishedAt};
+ const coverUrl=imageUrl(input.coverUrl);if(input.coverUrl&&!coverUrl)fail('封面须为不含凭据的公开 HTTPS 图片链接（最多2048字符）。');
+ return {platform:input.platform,accountId:account.id,...post,text:text.trim(),publishedAt,coverUrl};
 }
 export async function readBody(request){
  if(!request.headers.get('content-type')?.startsWith('application/json'))throw new HttpError(415,'仅接受JSON请求。');
