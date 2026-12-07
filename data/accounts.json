@@ -69,7 +69,16 @@
         "douyin": {
           "uid": "MS4wLjABAAAAbnW4pyPFX_aNfKOxW214dE24dpvPCOW31GjGV1olmz8",
           "idLabel": "主页ID",
-          "idSource": "已确认短链的官方302跳转 sec_uid"
+          "idSource": "已确认短链的官方302跳转 sec_uid",
+          "name": "登陆少年组合",
+          "avatar": "assets/avatars/official-douyin.jpg",
+          "avatarSource": {
+            "platform": "douyin",
+            "url": "https://www.douyin.com/user/MS4wLjABAAAAbnW4pyPFX_aNfKOxW214dE24dpvPCOW31GjGV1olmz8",
+            "imageUrl": "https://p3-pc.douyinpic.com/aweme/100x100/aweme-avatar/tos-cn-i-0813_okAIgE1A9rOEoAGfiAKoChvVRI6DACF2NfZA29.jpeg",
+            "label": "抖音已核实账号",
+            "fetchedAt": "2026-12-07T13:41:36.902Z"
+          }
         }
       }
     },

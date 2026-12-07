@@ -16,9 +16,12 @@ function updateCountdowns() {
     const target = Date.UTC(beijing.getUTCFullYear(), beijing.getUTCMonth(), beijing.getUTCDate() + daysAhead, hour) - beijingOffset;
     const next = target > now ? target : target + 7 * 24 * 60 * 60 * 1000;
     const seconds = Math.ceil((next - now) / 1000);
-    countdown.textContent = next - now <= 3600000
-      ? `${seconds.toLocaleString('zh-CN')} 秒`
-      : `${Math.ceil(seconds / 60).toLocaleString('zh-CN')} 分钟`;
+    if(next - now <= 3600000){
+      countdown.textContent=`${Math.floor(seconds / 60)}分 ${seconds % 60}秒`;
+    }else{
+      const minutes=Math.ceil(seconds / 60);
+      countdown.textContent=`${Math.floor(minutes / 1440)}天 ${Math.floor(minutes / 60) % 24}时 ${minutes % 60}分`;
+    }
   }
 }
 
@@ -63,6 +66,13 @@ export function isPostUrl(value, platform) {
 function externalLink(url, text, className) { const a=el('a',className,text); a.href=url; a.target='_blank'; a.rel='noopener noreferrer'; return a; }
 const platformOrder=['bilibili','douyin','weibo','kuaishou'];
 const accountOrder=['official','zhuzhixin','zhangzeyu','zhangji','zuohang','suxinhao'];
+function avatarImage(src){
+  const fallback=()=>{const icon=el('span','avatar initial','✧');icon.setAttribute('aria-hidden','true');return icon;};
+  if(!src)return fallback();
+  const image=el('img','avatar');image.alt='';image.width=40;image.height=40;image.loading='lazy';image.referrerPolicy='no-referrer';
+  image.addEventListener('error',()=>image.replaceWith(fallback()),{once:true});
+  image.src=src;return image;
+}
 function renderAccountRow(account, platform, platforms) {
   const row=el('li','account-row'),link=externalLink(account.links[platform],'','account-row-link');
   const profile=account.profiles?.[platform]||{};
@@ -70,11 +80,10 @@ function renderAccountRow(account, platform, platforms) {
   link.setAttribute('aria-label',`${displayName} · ${platforms[platform]}主页（新窗口打开）`);
   const nativeAvatar=profile.avatar,avatar=nativeAvatar||account.avatar;
   const source=nativeAvatar?profile.avatarSource:account.avatarSource;
-  const fallback=()=>{const n=el('span','avatar initial','✧');n.setAttribute('aria-hidden','true');return n;};
   const info=el('span','account-row-info'),name=el('span','account-row-name',displayName);
   info.append(name);
   if(avatar&&source?.platform!==platform)link.title=`头像来源：${platforms[source?.platform]||'已核实账号'}`;
-  if(avatar){const img=el('img','avatar');img.alt='';img.width=40;img.height=40;img.loading='lazy';img.referrerPolicy='no-referrer';img.addEventListener('error',()=>{img.replaceWith(fallback());},{once:true});img.src=avatar;link.append(img);}else link.append(fallback());
+  link.append(avatarImage(avatar));
   link.append(info);row.append(link);return row;
 }
 function renderAccountNavigation(config){
@@ -114,8 +123,10 @@ async function init() {
       if(!items.length)empty(platform==='all'&&!selectedAccounts.size?'最新物料正在收集中 ✨':'暂时没有符合筛选的动态','');
       for(const item of items){
         if(!accounts.has(item.accountId)||!isPostUrl(item.url,item.platform))continue;
-        const account=accounts.get(item.accountId).name;
-        const coverUrl=item.platform==='bilibili'?safeUrl(item.coverUrl):null;
+        const account=accounts.get(item.accountId);
+        const profile=account.profiles?.[item.platform];
+        const avatar=()=>avatarImage(profile?.avatar||(account.avatarSource?.platform===item.platform?account.avatar:null));
+        const coverUrl=safeUrl(item.coverUrl);
         const card=el('article',coverUrl?'feed-card has-cover':'feed-card');
         const badge=el('span','feed-platform');
         const logo=el('img');logo.src=`assets/platforms/${item.platform}.svg`;logo.alt=config.platforms[item.platform];
@@ -130,13 +141,15 @@ async function init() {
         const titleLink=externalLink(item.url,'','card-title-link');
         const linkIcon=el('span','link-icon');linkIcon.setAttribute('aria-hidden','true');
         const postTitle=item.platform==='bilibili'?(item.text||'').trim():'';
-        titleLink.append(el('span','card-title-text',postTitle||account),linkIcon);
+        if(!postTitle)titleLink.append(avatar());
+        titleLink.append(el('span','card-title-text',postTitle||account.name),linkIcon);
         title.append(titleLink);content.append(title);
         const meta=el('div','feed-meta');
-        if(postTitle)meta.append(el('span','',account));
+        if(postTitle){const byline=el('span','feed-byline');byline.append(avatar(),el('span','',account.name));meta.append(byline);}
         const published=formatTime(item.publishedAt);
         if(published){const time=el('time','',published);time.dateTime=item.publishedAt;meta.append(time);}
         if(meta.childElementCount)content.append(meta);
+        if(!postTitle&&item.text?.trim())content.append(el('p','feed-excerpt',item.text));
         card.append(content);$('#feed').append(card);
       }
     }catch{

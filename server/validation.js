@@ -18,7 +18,8 @@ export function normalizePost(platform,value){
   if(/^(www\.)?bilibili\.com$/.test(h)&&(match=p.match(/^\/video\/(BV[0-9A-Za-z]{10})\/?$/))){id=`video:${match[1]}`;canonical=`https://www.bilibili.com/video/${match[1]}`;}
   else if(h==='t.bilibili.com'&&(match=p.match(/^\/(\d+)\/?$/))){id=`dynamic:${match[1]}`;canonical=`https://t.bilibili.com/${match[1]}`;}
  }else if(platform==='weibo'&&/^(www\.|m\.)?weibo\.(com|cn)$/.test(h)){
-  if((match=p.match(/^\/\d+\/([0-9A-Za-z]+)\/?$/))||(match=p.match(/^\/(?:detail|status)\/(\d+)\/?$/))){const mid=weiboId(match[1]);id=mid;canonical=`https://m.weibo.cn/detail/${mid}`;}
+  if((match=p.match(/^\/(\d+)\/([0-9A-Za-z]+)\/?$/))){id=weiboId(match[2]);canonical=`https://weibo.com/${match[1]}/${match[2]}`;}
+  else if((match=p.match(/^\/(?:detail|status)\/(\d+)\/?$/))){id=match[1];canonical=`https://m.weibo.cn/detail/${id}`;}
  }else if(platform==='douyin'&&/^(www\.)?douyin\.com$/.test(h)&&(match=p.match(/^\/(video|note)\/(\d+)\/?$/))){id=match[2];canonical=`https://www.douyin.com/${match[1]}/${match[2]}`;
  }else if(platform==='kuaishou'&&/^(www\.)?kuaishou\.com$/.test(h)&&(match=p.match(/^\/short-video\/([0-9A-Za-z_-]+)\/?$/))){id=match[1];canonical=`https://www.kuaishou.com/short-video/${id}`;}
  if(!id)fail('链接不是受支持的具体作品。请展开分享短链；B站视频请使用 BV 链接，不能填写账号主页。');

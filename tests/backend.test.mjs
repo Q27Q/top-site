@@ -15,6 +15,9 @@ test('Profile links, unsafe schemes and wrong account/platform are rejected',()=
  for(const url of ['https://space.bilibili.com/3546657239075200','https://www.bilibili.com.evil.test/video/BV1KXKw6TEkf','javascript:alert(1)','https://me:password@www.bilibili.com/video/BV1KXKw6TEkf'])assert.throws(()=>validateMaterial({...sample,url}));
  assert.throws(()=>validateMaterial({...sample,accountId:'zhangji'}));assert.throws(()=>validateMaterial({...sample,publishedAt:'2026-07-18T17:00:00'}));
  assert.equal(normalizePost('weibo','https://weibo.com/123/z0JH2lOMb').externalId,normalizePost('weibo','https://m.weibo.cn/detail/3501756485200075').externalId);
+ assert.deepEqual(normalizePost('weibo','https://weibo.com/6656507054/RuPxODErd?source=share'),{
+  externalId:'5373479809450239',url:'https://weibo.com/6656507054/RuPxODErd'
+ });
 });
 test('Unauthenticated admin, forged JWT, remote local-token bypass and CSRF fail closed',async()=>{
  assert.equal((await handleApi(new Request('https://test.example/api/admin/materials'),{DB:db})).status,503);

@@ -18,10 +18,13 @@
 .feed-card h3{margin:0;font-size:14px;line-height:1.5;font-weight:600}
 .feed-meta{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;margin-top:3px;color:#6e598b;font-size:12px;line-height:1.5}
 .feed-meta time{margin:0;font-size:inherit;color:inherit}
+.feed-card .avatar{width:26px;height:26px;border-width:1px;flex:none;font-size:15px}
+.feed-byline{display:inline-flex;align-items:center;gap:5px}
+.feed-excerpt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;white-space:pre-line;margin:6px 0 0;font-size:13px;line-height:1.55}
 .avatar-source{font-size:10px;color:var(--muted);margin-bottom:0}
 #member-accounts .account-links{flex-wrap:wrap}
 
-.card-title-link{display:inline-flex;align-items:flex-start;gap:4px;max-width:100%;text-decoration:none}
+.card-title-link{display:inline-flex;align-items:center;gap:6px;max-width:100%;text-decoration:none}
 .card-title-link:hover .card-title-text{text-decoration:underline}
 .card-title-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .link-icon{display:inline-block;flex:none;width:22px;height:22px;border-radius:5px;background:url('assets/link.svg') center/15px no-repeat;vertical-align:middle}
