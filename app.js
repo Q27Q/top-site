@@ -45,13 +45,12 @@ document.querySelectorAll('.main-nav a').forEach(a => a.addEventListener('click'
   document.body.dataset.view = a.hash.slice(1);
 }));
 
-const icons = {
-  weibo:'<ellipse cx="11" cy="15" rx="8" ry="5"/><ellipse cx="10" cy="15" rx="3" ry="2"/><path d="M5 11c-2-7 4-7 5-3 5-5 8-1 5 3M17 3c4 0 6 3 5 7M17 6c2 0 3 1 2 3"/>',
-  douyin:'<path d="M14 3v13a4 4 0 1 1-4-4M14 3c1 4 3 6 7 6"/>',
-  kuaishou:'<rect x="3" y="11" width="12" height="10" rx="3"/><circle cx="6" cy="6" r="3"/><circle cx="14" cy="5" r="3"/><path d="m15 14 6-3v10l-6-3"/>',
-  bilibili:'<rect x="3" y="7" width="18" height="14" rx="4"/><path d="m7 3 3 4m7-4-3 4M8 12v3m8-3v3"/>'
-};
 function el(tag, className, text) { const node = document.createElement(tag); if (className) node.className=className; if (text) node.textContent=text; return node; }
+function platformBadge(platform,label=''){
+  const badge=el('span','platform-badge'),logo=el('img');
+  logo.src=`assets/platforms/${platform}.svg`;logo.alt=label;badge.append(logo);
+  return badge;
+}
 function safeUrl(value) { try { const url=new URL(value); return url.protocol==='https:' && !url.username && !url.password ? url.href : null; } catch { return null; } }
 export function isPostUrl(value, platform) {
   const safe=safeUrl(value); if (!safe) return false;
@@ -91,8 +90,7 @@ function renderAccountNavigation(config){
  for(const platform of platformOrder){
   const accounts=config.accounts.filter(a=>safeUrl(a.links[platform])).sort((a,b)=>accountOrder.indexOf(a.id)-accountOrder.indexOf(b.id));
   const group=el('section',`account-platform account-platform-${platform}`),heading=el('h3','account-platform-title');heading.id=`nav-${platform}`;group.setAttribute('aria-labelledby',heading.id);
-  const icon=el('span',`platform-icon ${platform}`);icon.setAttribute('aria-hidden','true');icon.innerHTML=`<svg viewBox="0 0 24 24">${icons[platform]}</svg>`;
-  heading.append(icon,el('span','',config.platforms[platform]));
+  heading.append(platformBadge(platform),el('span','',config.platforms[platform]));
   const list=el('ul','account-list');for(const account of accounts)list.append(renderAccountRow(account,platform,config.platforms));
   group.append(heading,list);if(!accounts.length)group.append(el('p','account-note','暂无已确认账号'));root.append(group);
  }
@@ -128,9 +126,8 @@ async function init() {
         const avatar=()=>avatarImage(profile?.avatar||(account.avatarSource?.platform===item.platform?account.avatar:null));
         const coverUrl=safeUrl(item.coverUrl);
         const card=el('article',coverUrl?'feed-card has-cover':'feed-card');
-        const badge=el('span','feed-platform');
-        const logo=el('img');logo.src=`assets/platforms/${item.platform}.svg`;logo.alt=config.platforms[item.platform];
-        badge.append(logo);
+        const badge=platformBadge(item.platform,config.platforms[item.platform]);
+        badge.classList.add('feed-platform');
         if(coverUrl){
           const media=el('div','feed-media');
           const cover=el('img','material-cover');cover.alt='';cover.loading='lazy';cover.referrerPolicy='no-referrer';

@@ -11,8 +11,8 @@
 .feed-card.has-cover{grid-template-columns:minmax(0,36%) minmax(0,1fr);align-items:center}
 .feed-media{position:relative;overflow:hidden;aspect-ratio:16/10;border-radius:9px;background:#eee4f8}
 .material-cover{display:block;width:100%;height:100%;object-fit:cover}
-.feed-platform{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#f6f0fc}
-.feed-platform img{display:block;width:19px;height:19px}
+.platform-badge{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#f6f0fc;flex:none}
+.platform-badge img{display:block;width:19px;height:19px}
 .feed-media .feed-platform{position:absolute;top:6px;left:6px;background:#fff}
 .feed-card-content{min-width:0}
 .feed-card h3{margin:0;font-size:14px;line-height:1.5;font-weight:600}
