@@ -4,7 +4,9 @@
 
 正式域名为 `thewaytothetop.cc.cd`，Pages 项目为 `top-site`。生产发布 `336fb127-e88b-464c-9450-1d4fc5ca7a4b` 使用已验证的本地构建，通过 Wrangler 上传至 `main` 生产环境。此前的生产部署仍保留，可从 Pages 记录回滚。仓库的根配置仍供本地测试使用，正式配置位于本机忽略的 `.wrangler/release-cloud/production.toml`，本次没有合并或推送 Git 分支。
 
-生产 D1 `top-site-prod` 已应用迁移 0001 至 0004，并录入五条已核实的组合官方物料。Cloudflare Access 已保护正式域名的后台与管理 API，用户已验证邮箱验证码登录。已检查匿名访问正式首页、带 D1 数据的动态 API 和后台登录跳转。B 站检查继续在 Codex 聊天中运行，站点平台自动入库仍关闭。
+生产 D1 `top-site-prod` 已应用迁移 0001 至 0004，并录入五条已核实的组合官方物料。Cloudflare Access 已保护正式域名的后台与管理 API，用户已验证邮箱验证码登录。已检查匿名访问正式首页、带 D1 数据的动态 API 和后台登录跳转。
+
+B 站由 Codex 在本机每周一 17:00、周三 18:00（北京时间）检查。`node scripts/publish-bilibili.mjs <带时区的最早发布时间>` 逐条核对固定账号 UID 和原帖时间，再通过本机已有的 Wrangler 授权写入生产 D1。重复和已软删除的作品保留原状。命令仅对 Git 忽略的本机正式配置生效，Cloudflare Cron Worker 和其他平台自动入库仍关闭。
 
 以下为独立测试项目的原始配置说明。
 

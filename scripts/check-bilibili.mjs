@@ -27,7 +27,8 @@ for (const account of accounts.filter(account => account.links.bilibili)) {
       platform: link.platform,
       publishedAt: result.publishedAt,
       url: link.url,
-      text: result.text || ''
+      text: result.text || '',
+      coverUrl: result.coverUrl
     });
   }
 }
