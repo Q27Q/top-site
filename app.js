@@ -16,10 +16,9 @@ function updateCountdowns() {
     const target = Date.UTC(beijing.getUTCFullYear(), beijing.getUTCMonth(), beijing.getUTCDate() + daysAhead, hour) - beijingOffset;
     const next = target > now ? target : target + 7 * 24 * 60 * 60 * 1000;
     const seconds = Math.ceil((next - now) / 1000);
-    const days = Math.floor(seconds / 86400);
-    const hours = Math.floor(seconds / 3600) % 24;
-    const minutes = Math.floor(seconds / 60) % 60;
-    countdown.textContent = `${days}天 ${hours}时 ${minutes}分 ${seconds % 60}秒`;
+    countdown.textContent = next - now <= 3600000
+      ? `${seconds.toLocaleString('zh-CN')} 秒`
+      : `${Math.ceil(seconds / 60).toLocaleString('zh-CN')} 分钟`;
   }
 }
 
@@ -115,23 +114,30 @@ async function init() {
       if(!items.length)empty(platform==='all'&&!selectedAccounts.size?'最新物料正在收集中 ✨':'暂时没有符合筛选的动态','');
       for(const item of items){
         if(!accounts.has(item.accountId)||!isPostUrl(item.url,item.platform))continue;
-        const card=el('article','feed-card'),header=el('header');
-        if(item.platform!=='bilibili'){
-          header.append(el('strong','',accounts.get(item.accountId).name),el('span','',config.platforms[item.platform]));
-          const published=formatTime(item.publishedAt);
-          const time=el(published?'time':'p','',published?`${published}（北京时间）`:'发布时间未知');
-          if(published)time.dateTime=item.publishedAt;
-          card.append(header,time);
-          $('#feed').append(card);
-          continue;
-        }
-        const cover=externalLink(item.url,'','cover-link');cover.setAttribute('aria-label',`${accounts.get(item.accountId).name}：查看原帖`);
-        const placeholder=el('span','cover-placeholder','✧ 暂无可用封面');cover.append(placeholder);
-        if(safeUrl(item.coverUrl)){const img=el('img','material-cover');img.alt='作品封面';img.loading='lazy';img.referrerPolicy='no-referrer';img.addEventListener('error',()=>img.remove(),{once:true});img.src=item.coverUrl;cover.append(img);}card.append(cover);
-        header.append(el('strong','',accounts.get(item.accountId).name),el('span','',config.platforms[item.platform]));card.append(header);
+        const account=accounts.get(item.accountId).name;
+        const coverUrl=item.platform==='bilibili'?safeUrl(item.coverUrl):null;
+        const card=el('article',coverUrl?'feed-card has-cover':'feed-card');
+        const badge=el('span','feed-platform');
+        const logo=el('img');logo.src=`assets/platforms/${item.platform}.svg`;logo.alt=config.platforms[item.platform];
+        badge.append(logo);
+        if(coverUrl){
+          const media=el('div','feed-media');
+          const cover=el('img','material-cover');cover.alt='';cover.loading='lazy';cover.referrerPolicy='no-referrer';
+          cover.addEventListener('error',()=>{card.classList.remove('has-cover');media.replaceWith(badge);},{once:true});
+          cover.src=coverUrl;media.append(cover,badge);card.append(media);
+        }else{card.append(badge);}
+        const content=el('div','feed-card-content'),title=el('h3');
+        const titleLink=externalLink(item.url,'','card-title-link');
+        const linkIcon=el('span','link-icon');linkIcon.setAttribute('aria-hidden','true');
+        const postTitle=item.platform==='bilibili'?(item.text||'').trim():'';
+        titleLink.append(el('span','card-title-text',postTitle||account),linkIcon);
+        title.append(titleLink);content.append(title);
+        const meta=el('div','feed-meta');
+        if(postTitle)meta.append(el('span','',account));
         const published=formatTime(item.publishedAt);
-        if(published){const time=el('time','',`原帖发布于 ${published}（北京时间）`);time.dateTime=item.publishedAt;card.append(time);}
-        const title=el('h3');title.append(externalLink(item.url,item.text||'查看这条动态','card-title-link'));card.append(title,externalLink(item.url,'查看原帖 ↗','original-link'));$('#feed').append(card);
+        if(published){const time=el('time','',published);time.dateTime=item.publishedAt;meta.append(time);}
+        if(meta.childElementCount)content.append(meta);
+        card.append(content);$('#feed').append(card);
       }
     }catch{
       if(requestId!==sequence)return;
