@@ -1,6 +1,15 @@
-import {mkdir,copyFile,cp} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {mkdir,copyFile,cp,readFile,writeFile} from 'node:fs/promises';
 await mkdir('dist',{recursive:true});
-for(const file of ['index.html','styles.css','app.js','_routes.json','_headers','ab0327335ebef60c568b432188bec2d0.txt']) await copyFile(file,`dist/${file}`);
+let index=await readFile('index.html','utf8');
+for(const asset of ['styles.css','app.js']){
+  const bytes=await readFile(asset);
+  const version=createHash('sha256').update(bytes).digest('hex').slice(0,12);
+  index=index.replace(`"${asset}"`,`"${asset}?v=${version}"`);
+  await writeFile(`dist/${asset}`,bytes);
+}
+await writeFile('dist/index.html',index);
+for(const file of ['_routes.json','_headers','ab0327335ebef60c568b432188bec2d0.txt']) await copyFile(file,`dist/${file}`);
 for(const directory of ['assets','admin']) await cp(directory,`dist/${directory}`,{recursive:true});
 await mkdir('dist/data',{recursive:true});
 await copyFile('data/accounts.json','dist/data/accounts.json');
