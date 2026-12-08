@@ -352,3 +352,11 @@ body::before {
   .timeline-card { grid-template-columns: 30px minmax(0, 1fr); }
   .timeline-card > .avatar { width: 30px; height: 30px; }
 }
+
+.platform-badge { background: transparent; }
+.account-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+@media (min-width:761px) {
+  .layout { grid-template-columns: clamp(230px, 24%, 285px) minmax(0, 1fr); }
+  .account-navigation { padding-inline: 18px; }
+}
