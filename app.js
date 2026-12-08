@@ -45,6 +45,26 @@ document.querySelectorAll('.main-nav a').forEach(a => a.addEventListener('click'
   document.body.dataset.view = a.hash.slice(1);
 }));
 
+const magneticPointer=matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+let queuedHover;
+let hoverFrame;
+document.addEventListener('pointermove',event=>{
+  if(!magneticPointer.matches||event.pointerType!=='mouse')return;
+  const card=event.target.closest('.feed-card,.release-slot,.account-row-link');
+  if(!card)return;
+  queuedHover={card,x:event.clientX,y:event.clientY};
+  if(hoverFrame)return;
+  hoverFrame=requestAnimationFrame(()=>{
+    hoverFrame=undefined;
+    const {card,x,y}=queuedHover;
+    const rect=card.getBoundingClientRect();
+    const horizontal=Math.min(1,Math.max(0,(x-rect.left)/rect.width));
+    const vertical=Math.min(1,Math.max(0,(y-rect.top)/rect.height));
+    card.style.setProperty('--pull-x',`${(horizontal-.5)*4}px`);
+    card.style.setProperty('--pull-y',`${(vertical-.5)*2}px`);
+  });
+},{passive:true});
+
 function el(tag, className, text) { const node = document.createElement(tag); if (className) node.className=className; if (text) node.textContent=text; return node; }
 function platformBadge(platform,label=''){
   const badge=el('span','platform-badge'),logo=el('img');
@@ -123,29 +143,28 @@ async function init() {
         if(!accounts.has(item.accountId)||!isPostUrl(item.url,item.platform))continue;
         const account=accounts.get(item.accountId);
         const profile=account.profiles?.[item.platform];
-        const avatar=()=>avatarImage(profile?.avatar||(account.avatarSource?.platform===item.platform?account.avatar:null));
+        const avatar=avatarImage(profile?.avatar||(account.avatarSource?.platform===item.platform?account.avatar:null));
         const coverUrl=safeUrl(item.coverUrl);
-        const card=el('article',coverUrl?'feed-card has-cover':'feed-card');
+        const card=externalLink(item.url,'',coverUrl?'feed-card has-cover':'feed-card');
         const badge=platformBadge(item.platform,config.platforms[item.platform]);
         badge.classList.add('feed-platform');
         if(coverUrl){
           const media=el('div','feed-media');
           const cover=el('img','material-cover');cover.alt='';cover.loading='lazy';cover.referrerPolicy='no-referrer';
-          cover.addEventListener('error',()=>{card.classList.remove('has-cover');media.replaceWith(badge);},{once:true});
-          cover.src=coverUrl;media.append(cover,badge);card.append(media);
-        }else{card.append(badge);}
-        const content=el('div','feed-card-content'),title=el('h3');
-        const titleLink=externalLink(item.url,'','card-title-link');
-        const linkIcon=el('span','link-icon');linkIcon.setAttribute('aria-hidden','true');
+          cover.addEventListener('error',()=>{card.classList.remove('has-cover');media.remove();},{once:true});
+          cover.src=coverUrl;media.append(cover);card.append(media);
+        }
+        const content=el('div','feed-card-content');
         const postTitle=item.platform==='bilibili'?(item.text||'').trim():'';
-        if(!postTitle)titleLink.append(avatar());
-        titleLink.append(el('span','card-title-text',postTitle||account.name),linkIcon);
-        title.append(titleLink);content.append(title);
-        const meta=el('div','feed-meta');
-        if(postTitle){const byline=el('span','feed-byline');byline.append(avatar(),el('span','',account.name));meta.append(byline);}
         const published=formatTime(item.publishedAt);
-        if(published){const time=el('time','',published);time.dateTime=item.publishedAt;meta.append(time);}
-        if(meta.childElementCount)content.append(meta);
+        if(published){const time=el('time','feed-time',published);time.dateTime=item.publishedAt;content.append(time);}
+        const byline=el(postTitle?'div':'h3','feed-byline');
+        const name=el('span','feed-name',account.name);
+        byline.append(avatar,name,badge);content.append(byline);
+        const title=postTitle?el('h3','card-title-text',postTitle):name;
+        title.id=`material-title-${item.id}`;
+        card.setAttribute('aria-labelledby',title.id);
+        if(postTitle)content.append(title);
         if(!postTitle&&item.text?.trim())content.append(el('p','feed-excerpt',item.text));
         card.append(content);$('#feed').append(card);
       }
