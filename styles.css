@@ -355,6 +355,14 @@ body::before {
 
 .platform-badge { background: transparent; }
 .account-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.feed-column { display: grid; gap: 14px; min-width: 0; }
+.feed-column > .release-schedule { margin: 0; }
+
+@media (max-width:760px) {
+  body[data-view=latest] #latest { display: grid; }
+  body[data-view=latest] #latest > .feed-panel { display: block; }
+  body[data-view=accounts] #latest { display: none; }
+}
 
 @media (min-width:761px) {
   .layout { grid-template-columns: clamp(230px, 24%, 285px) minmax(0, 1fr); }
