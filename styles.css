@@ -356,7 +356,50 @@ body::before {
 .platform-badge { background: transparent; }
 .account-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .feed-column { display: grid; gap: 14px; min-width: 0; }
-.feed-column > .release-schedule { margin: 0; }
+.feed-column > .release-schedule { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.release-grid { gap: 12px; }
+.release-slot {
+  padding: 15px 16px;
+  border-color: #ffffffed;
+  border-radius: 19px;
+  background: linear-gradient(150deg, #fffdfef0, #f1e6fbbe);
+  box-shadow: 0 6px 18px #79569a15;
+}
+.release-slot-heading h4 { color: #4d386b; }
+.release-slot-heading p { color: #766285; }
+.release-countdown { margin-top: 8px; color: #593b81; font-size: clamp(18px,2.2vw,23px); line-height: 1.2; }
+
+.filters { display: grid; gap: 9px; margin: 0 0 18px; padding: 0 0 15px; border-bottom: 1px solid var(--border); }
+.filter-row { display: grid; grid-template-columns: 60px minmax(0,1fr); gap: 9px; align-items: start; }
+.filter-label { padding-top: 8px; color: #5c4979; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.filter-choices, .filters .filter-options { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.filters .filter-options { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.filters .platform-filters::before { content: none; }
+.filters .filter-options button {
+  flex: none;
+  min-height: 33px;
+  padding: 6px 11px;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  background: #eee5f6;
+  color: #594478;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.filters .filter-options button:hover { background: #e7d8f2; }
+.filters .filter-options button[aria-pressed=true] {
+  border-color: #fff;
+  background: linear-gradient(155deg, #f8efff, #e6cef8);
+  box-shadow: 0 2px 6px #75519120;
+  color: #412a63;
+}
+.filter-choices #clear-accounts { margin-inline-start: 3px; white-space: nowrap; }
+
+@media (max-width:540px) {
+  .filter-row { grid-template-columns: 49px minmax(0,1fr); gap: 6px; }
+  .filters .filter-options button { min-height: 36px; padding-inline: 9px; }
+  .release-slot { padding: 12px 14px; }
+}
 
 @media (max-width:760px) {
   body[data-view=latest] #latest { display: grid; }

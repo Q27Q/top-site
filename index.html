@@ -42,7 +42,25 @@
 
       <section class="panel feed-panel" aria-labelledby="latest-title">
         <div class="section-heading"><div><h2 id="latest-title">最新动态</h2></div></div>
-      <div class="filters"><div class="platform-filters" role="group" aria-label="按平台筛选"><button data-platform="all" aria-pressed="true">全部</button><button data-platform="weibo" aria-pressed="false">微博</button><button data-platform="douyin" aria-pressed="false">抖音</button><button data-platform="kuaishou" aria-pressed="false">快手</button><button data-platform="bilibili" aria-pressed="false">B站</button></div><div class="account-filter"><div class="account-filter-heading"><span id="account-filter-label">发布账号</span><button type="button" id="clear-accounts">清除筛选</button></div><div class="account-chips" id="account-filter" role="group" aria-labelledby="account-filter-label"><button type="button" data-account="all" aria-pressed="true">全部账号</button></div></div></div>
+        <div class="filters">
+          <div class="filter-row">
+            <span class="filter-label" id="platform-filter-label">平台</span>
+            <div class="platform-filters filter-options" role="group" aria-labelledby="platform-filter-label">
+              <button type="button" data-platform="all" aria-pressed="true">全部</button>
+              <button type="button" data-platform="weibo" aria-pressed="false">微博</button>
+              <button type="button" data-platform="douyin" aria-pressed="false">抖音</button>
+              <button type="button" data-platform="kuaishou" aria-pressed="false">快手</button>
+              <button type="button" data-platform="bilibili" aria-pressed="false">B站</button>
+            </div>
+          </div>
+          <div class="filter-row">
+            <span class="filter-label" id="account-filter-label">发布账号</span>
+            <div class="filter-choices">
+              <div class="account-chips filter-options" id="account-filter" role="group" aria-labelledby="account-filter-label"><button type="button" data-account="all" aria-pressed="true">全部账号</button></div>
+              <button type="button" id="clear-accounts">清除筛选</button>
+            </div>
+          </div>
+        </div>
       <div id="feed" aria-live="polite" aria-busy="true"><div class="empty-state"><span class="empty-symbol" aria-hidden="true">✧</span><h3>正在打开物料收藏夹</h3><p>请稍候片刻</p></div></div>
       <button id="load-more" class="load-more" hidden>查看更多动态 ↓</button>
 
