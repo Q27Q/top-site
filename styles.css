@@ -239,6 +239,18 @@ body::before {
   a, button:not(:disabled) { cursor: url('assets/butterfly-cursor.svg?v=2') 8 9, pointer; }
 }
 
+.mouse-click-ring {
+  position: fixed;
+  z-index: 9;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid #a57ccc;
+  border-radius: 50%;
+  translate: -50% -50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
   :is(.feed-card,.release-slot,.account-row-link):hover {
     z-index: 1;

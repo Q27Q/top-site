@@ -65,6 +65,24 @@ document.addEventListener('pointermove',event=>{
   });
 },{passive:true});
 
+let clickRing;
+let clickAnimation;
+document.addEventListener('pointerdown',event=>{
+  if(!magneticPointer.matches||event.pointerType!=='mouse'||event.button!==0)return;
+  if(!clickRing){
+    clickRing=el('span','mouse-click-ring');
+    clickRing.setAttribute('aria-hidden','true');
+    document.body.append(clickRing);
+  }
+  clickAnimation?.cancel();
+  clickRing.style.left=`${event.clientX}px`;
+  clickRing.style.top=`${event.clientY}px`;
+  clickAnimation=clickRing.animate([
+    {transform:'scale(.65)',opacity:.78},
+    {transform:'scale(1.75)',opacity:0}
+  ],{duration:260,easing:'cubic-bezier(.2,.7,.35,1)'});
+},{passive:true});
+
 function el(tag, className, text) { const node = document.createElement(tag); if (className) node.className=className; if (text) node.textContent=text; return node; }
 function platformBadge(platform,label=''){
   const badge=el('span','platform-badge'),logo=el('img');
